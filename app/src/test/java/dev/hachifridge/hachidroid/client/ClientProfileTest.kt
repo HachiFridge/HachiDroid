@@ -124,4 +124,17 @@ class ClientProfileTest {
         assertFalse(stampsMatch("1.35.5", null))
         assertFalse(stampsMatch(null, null))
     }
+
+    @Test
+    fun testGameLibraryAliases() {
+        assertTrue(AstraeaLibraries.accepts("libil2cpp.unpack.so", shellProtected = true))
+        assertTrue(AstraeaLibraries.accepts("libil2cpp_unpacked.so", shellProtected = true))
+        assertTrue(AstraeaLibraries.accepts("libnative.unpack.so", shellProtected = true))
+        assertEquals("libil2cpp.so", AstraeaLibraries.canonicalName("libil2cpp.unpack.so"))
+        assertEquals("libnative.so", AstraeaLibraries.canonicalName("libnative.unpack.so"))
+
+        assertTrue(TracenGlbLibraries.accepts("libil2cpp.unpack.so", shellProtected = true))
+        assertFalse(TracenGlbLibraries.accepts("libil2cpp.unpack.so", shellProtected = false))
+        assertEquals("libil2cpp.so", TracenGlbLibraries.canonicalName("libil2cpp.unpack.so"))
+    }
 }

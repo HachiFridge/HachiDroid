@@ -47,6 +47,8 @@ class LibrarySet(
     val modDirectoryName: String = directoryName,
     /** Alternative filenames that should be recognized and imported as [modLibrary]. */
     val modLibraryAliases: List<String> = emptyList(),
+    /** Alternative filenames (e.g. unpacked variants) mapped to their canonical game library name. */
+    val gameLibraryAliases: Map<String, String> = emptyMap(),
     /** Legacy profile directories that may still hold a copy of [modLibrary] from older versions. */
     val legacyModDirectories: List<String> = emptyList()
 ) {
@@ -55,13 +57,16 @@ class LibrarySet(
     fun isModLibraryName(name: String): Boolean =
         name == modLibrary || modLibraryAliases.any { it.equals(name, ignoreCase = true) }
 
-    /** Resolves aliases of [modLibrary] to its canonical storage name. */
-    fun canonicalName(name: String): String =
-        if (isModLibraryName(name)) modLibrary else name
+    /** Resolves aliases of [modLibrary] or game libraries to their canonical storage name. */
+    fun canonicalName(name: String): String {
+        if (isModLibraryName(name)) return modLibrary
+        gameLibraryAliases.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.let { return it.value }
+        return name
+    }
 
     /** Every name the folder may hold; used for import matching, not for readiness. */
     val knownLibraries: List<String>
-        get() = (gameLibraries + protectedGameLibraries + protectedGameAssets + modLibrary + modLibraryAliases).distinct()
+        get() = (gameLibraries + protectedGameLibraries + protectedGameAssets + modLibrary + modLibraryAliases + gameLibraryAliases.keys).distinct()
 
     /** Names that exist only in a packer-protected build; nothing else ever provides them. */
     val protectedNames: List<String>
@@ -500,6 +505,23 @@ internal fun moveFile(src: File, dest: File) {
 /** Legacy regional library folders that may still contain a copy of the shared mod runtime. */
 private val TRACEN_LEGACY_MOD_DIRS = listOf("libs_glb", "libs_jp", "libs_tw", "libs_kr")
 
+/** Known unpacked/arch-suffixed filenames for Tracen Global game libraries. */
+private val TRACEN_GAME_ALIASES = mapOf(
+    "libil2cpp.unpack.so" to "libil2cpp.so",
+    "libil2cpp_unpacked.so" to "libil2cpp.so",
+    "libil2cpp-arm64-v8a.so" to "libil2cpp.so"
+)
+
+/** Known unpacked/arch-suffixed filenames for Astraea game libraries. */
+private val ASTRAEA_GAME_ALIASES = mapOf(
+    "libil2cpp.unpack.so" to "libil2cpp.so",
+    "libil2cpp_unpacked.so" to "libil2cpp.so",
+    "libil2cpp-arm64-v8a.so" to "libil2cpp.so",
+    "libnative.unpack.so" to "libnative.so",
+    "libnative_unpacked.so" to "libnative.so",
+    "libnative-arm64-v8a.so" to "libnative.so"
+)
+
 /**
  * Tracen's native libraries: the Hachimi runtime, which is downloaded rather than unpacked, and a
  * restored `libil2cpp.so` for a packer-protected build only.
@@ -521,6 +543,7 @@ val TracenGlbLibraries = LibrarySet(
     protectedGameAssets = listOf("global-metadata.dat"),
     modDirectoryName = "libs",
     modLibraryAliases = TRACEN_MOD_ALIASES,
+    gameLibraryAliases = TRACEN_GAME_ALIASES,
     legacyModDirectories = TRACEN_LEGACY_MOD_DIRS
 )
 
@@ -575,7 +598,8 @@ val AstraeaLibraries = LibrarySet(
     gameLibraries = listOf("libil2cpp.so", "libnative.so"),
     protectedGameLibraries = emptyList(),
     modLibrary = "libdaringtact.so",
-    modLibraryAliases = ASTRAEA_MOD_ALIASES
+    modLibraryAliases = ASTRAEA_MOD_ALIASES,
+    gameLibraryAliases = ASTRAEA_GAME_ALIASES
 )
 
 /**
