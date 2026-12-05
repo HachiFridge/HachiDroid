@@ -213,7 +213,9 @@ fun PatchingStudioCard(
                 }
             }
             fileUris = newFileUris
-            saveFileUris(context, profile, newFileUris)
+            if (newFileUris.isEmpty()) {
+                saveFileUris(context, profile, newFileUris)
+            }
         }
     }
 

@@ -477,6 +477,13 @@ class HomeViewModel : ViewModel() {
             val shape = shapeOfPicks(context, uris)
             if (patchSplits != uris) return@launch
             val detected = shape.packageName?.let { ClientProfile.fromPackageName(it) }
+            val targetProfile = detected ?: profile
+            if (uris.isNotEmpty()) {
+                val joined = uris.joinToString("\n") { it.toString() }
+                context.dataStore.edit {
+                    it[targetProfile.fileUrisKey] = joined
+                }
+            }
             if (detected != null && detected != profile) {
                 profile = detected
                 installedProfiles = ClientProfile.getInstalledProfiles(context.packageManager, detected.client)
@@ -519,7 +526,7 @@ class HomeViewModel : ViewModel() {
      * patcher can reproduce it if the file is ever removed.
      */
     fun importMod(context: Context, uri: Uri) {
-        val source = client.modSource
+        val source = profile.modSource
         val name = displayNameOf(context, uri).ifEmpty { source.libraryName }
         viewModelScope.launch {
             try {
