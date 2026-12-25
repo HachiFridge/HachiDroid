@@ -9,10 +9,7 @@
     <a href="https://github.com/HachiFridge/HachiDroid/releases"><img src="https://img.shields.io/github/v/release/HachiFridge/HachiDroid?color=brightgreen&logo=github&style=for-the-badge" alt="Latest Release"></a>
     <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Android-7.0+-3DDC84?logo=android&logoColor=white&style=for-the-badge" alt="Android Support"></a>
     <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white&style=for-the-badge" alt="Kotlin Version"></a>
-  </p>
-  <p>
-    <a href="https://discord.gg/YjBgmuqqYr"><img src="https://dcbadge.limes.pink/api/server/https://discord.gg/YjBgmuqqYr" alt="Discord Server"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL%203.0-blue.svg?style=flat-square" alt="License"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL%203.0-blue.svg?style=for-the-badge" alt="License"></a>
   </p>
 </div>
 
@@ -121,9 +118,8 @@ cd HachiDroid
 
 ---
 
-## Community & Support
+## Support
 
-- **Discord**: Join our community on [Discord](https://discord.gg/YjBgmuqqYr) for discussions, announcements, and support.
 - **Issues**: Report bugs or suggest feature enhancements via GitHub Issues.
 
 ---
