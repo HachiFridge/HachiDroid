@@ -52,6 +52,8 @@ object PrefKey {
 
     /** Repository the DaringTact mod library is downloaded from; editable in settings. */
     val DARINGTACT_REPO = stringPreferencesKey("daringtact_repo")
+    /** Version tag of the cached DaringTact library for Astraea mode. */
+    val DARINGTACT_LIBS_VERSION = stringPreferencesKey("daringtact_libs_version")
 
     /**
      * Studio state is per profile / preset (or per client).
@@ -97,6 +99,7 @@ val defaultValues = mapOf(
     Pair(PrefKey.ASTRAEA_MOD_SO_URI, ""),
     Pair(PrefKey.ASTRAEA_MOD_SO_NAME, ""),
     Pair(PrefKey.DARINGTACT_REPO, "HachiFridge/DaringTact"),
+    Pair(PrefKey.DARINGTACT_LIBS_VERSION, ""),
     // Off by default: the honey brand palette is HachiDroid's identity.
     Pair(PrefKey.DYNAMIC_COLOR, false),
     Pair(PrefKey.CLIENT, Client.TRACEN.prefValue),

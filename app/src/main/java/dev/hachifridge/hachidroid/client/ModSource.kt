@@ -126,9 +126,20 @@ class ModSource(
 
         val version = latest["tag_name"] as? String ?: ""
         val target = target(context)
-        val cachedVer = cachedVersion(context)
-        if (version.isNotEmpty() && versionsMatch(version, cachedVer) && target.isFile && target.length() > 0L) {
-            return@withContext Outcome.AlreadyLatest(cachedVer.ifEmpty { version })
+        val hasCachedFile = target.isFile && target.length() > 0L
+        var cachedVer = cachedVersion(context)
+        // If the stored preference is blank (e.g. after migration or clearing prefs),
+        // inspect the cached binary's embedded version before deciding to redownload.
+        if (cachedVer.isEmpty() && hasCachedFile) {
+            cachedVer = (validator?.invoke(context, target) as? Validation.Ok)?.detail.orEmpty()
+        }
+        if (version.isNotEmpty() && hasCachedFile && versionsMatch(version, cachedVer)) {
+            versionKey?.let { key ->
+                if (cachedVersion(context).isEmpty()) {
+                    context.dataStore.edit { it[key] = version }
+                }
+            }
+            return@withContext Outcome.AlreadyLatest(version)
         }
 
         val assets = (latest["assets"] as? List<*>)?.filterIsInstance<Map<*, *>>().orEmpty()
@@ -229,7 +240,10 @@ class ModSource(
 
         return when (val outcome = download(context, onProgress)) {
             is Outcome.Installed -> outcome.detail
-            is Outcome.AlreadyLatest -> outcome.version
+            is Outcome.AlreadyLatest -> {
+                log("Stored mod library (${outcome.version}) is up to date")
+                outcome.version
+            }
             Outcome.RepoMissing -> {
                 log("No mod repository configured")
                 null
@@ -241,7 +255,7 @@ class ModSource(
             Outcome.ChecksumMissing, Outcome.ChecksumMismatch -> {
                 log("The mod library download could not be verified")
                 val cachedFile = target(context)
-                if (cachedFile.isFile && cachedFile.length() > 0L) cachedVersion(context).ifEmpty { null }
+                if (cachedFile.isFile && cachedFile.length() > 0L) cachedVersion(context).ifEmpty { libraryName }
                 else null
             }
             is Outcome.Rejected -> {
@@ -250,9 +264,9 @@ class ModSource(
             }
             is Outcome.Failed -> {
                 val cachedFile = target(context)
-                val cached = cachedVersion(context)
-                if (cachedFile.isFile && cachedFile.length() > 0L && cached.isNotEmpty()) {
-                    log("Could not update the mod library, using $cached")
+                if (cachedFile.isFile && cachedFile.length() > 0L) {
+                    val cached = cachedVersion(context).ifEmpty { libraryName }
+                    log("Could not check/update mod library, using cached $cached")
                     cached
                 } else {
                     log("Could not download the mod library: ${outcome.reason.orEmpty()}")
@@ -375,5 +389,6 @@ val AstraeaModSource = ModSource(
     sourceKey = PrefKey.ASTRAEA_MOD_SOURCE,
     uriKey = PrefKey.ASTRAEA_MOD_SO_URI,
     nameKey = PrefKey.ASTRAEA_MOD_SO_NAME,
+    versionKey = PrefKey.DARINGTACT_LIBS_VERSION,
     alternativeAsset = { name -> name.endsWith(".so", ignoreCase = true) && name.contains("daringtact", ignoreCase = true) }
 )
