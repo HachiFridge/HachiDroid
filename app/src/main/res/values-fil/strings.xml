@@ -161,7 +161,7 @@
     <string name="update_retry">Subukan muli</string>
     <string name="mod_source_github">GitHub releases</string>
     <string name="mod_source_local">Local file (.so)</string>
-    <string name="tap_to_select_mod_lib">I-tap dito para pumili ng local .so file</string>
+    <string name="tap_to_select_mod_lib">Pumili ng local .so file</string>
     <string name="patch_finished_in">Natapos sa loob ng %1$s s</string>
     <string name="stop_patching_and_cleanup">Stop patching</string>
     <string name="launch_game">Start game</string>
@@ -204,11 +204,11 @@
     <string name="target_source_files">Mga APK File</string>
     <string name="select_install_method">Paraan ng Pag-install</string>
     <string name="select_install_method_desc">Piliin kung paano mai-install ang na-patch na laro sa device na ito.</string>
-    <string name="method_direct_desc">Direct Root: Direktang i-mount ang mga na-patch na library sa naka-install na app nang hindi muling nag-i-install.</string>
-    <string name="method_shizuku_desc">Shizuku: Gumagamit ng elevated ADB service upang mag-install ng split APKs / XAPK nang walang root.</string>
-    <string name="method_normal_desc">Package Installer: Karaniwang pag-install sa pamamagitan ng session installer.</string>
-    <string name="method_save_desc">I-export ang File: Ise-save ang na-patch na APK o XAPK nang direkta sa iyong storage.</string>
-    <string name="method_legacy_desc">Legacy Installer: Karagdagang pamamaraan ng pag-install gamit ang system installer.</string>
+    <string name="method_direct_desc">Direktang mina-mount ang mga na-patch na library sa naka-install na app nang hindi muling nag-i-install.</string>
+    <string name="method_shizuku_desc">Gumagamit ng elevated ADB service upang mag-install ng split APK o XAPK nang walang root.</string>
+    <string name="method_normal_desc">Karaniwang pag-install gamit ang system package session installer.</string>
+    <string name="method_save_desc">Ise-save ang na-patch na APK o XAPK nang direkta sa iyong storage.</string>
+    <string name="method_legacy_desc">Alternatibong pag-install gamit ang legacy system package installer.</string>
     <string name="drop_files_title">Pumili ng mga APK o XAPK file</string>
     <string name="drop_files_subtitle">Sumusuporta sa mga split APK, XAPK, at karaniwang APK</string>
     <string name="clear_files">Linisin</string>
@@ -223,7 +223,7 @@
     <string name="plugins_installed_count">%1$d naka-install</string>
     <string name="capability_root">Root</string>
     <string name="capability_shizuku">Shizuku</string>
-    <string name="capability_16kb">16KB Alignment</string>
+    <string name="capability_16kb">16KB</string>
 
     <!-- App Management -->
     <string name="game_management_title">Pamamahala ng Laro</string>

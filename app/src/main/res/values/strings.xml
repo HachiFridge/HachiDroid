@@ -197,7 +197,7 @@
     <!-- Local Mod Source configuration -->
     <string name="mod_source_github">GitHub releases</string>
     <string name="mod_source_local">Local file (.so)</string>
-    <string name="tap_to_select_mod_lib">Tap here to select local .so file</string>
+    <string name="tap_to_select_mod_lib">Select local .so file</string>
 
     <!-- Patching screen actions -->
     <string name="patch_finished_in">Finished in %1$ss</string>
@@ -256,11 +256,11 @@ You can migrate manually instead: export the signing key from UmaPatcher-Edge\'s
     <string name="target_source_files">APK Files</string>
     <string name="select_install_method">Install Method</string>
     <string name="select_install_method_desc">Select how the patched game is installed on this device.</string>
-    <string name="method_direct_desc">Direct Root: Mounts patched libraries directly into the installed app without reinstalling.</string>
-    <string name="method_shizuku_desc">Shizuku: Uses elevated ADB service to install split APKs / XAPK without root.</string>
-    <string name="method_normal_desc">Package Installer: Standard system installation via session installer.</string>
-    <string name="method_save_desc">Export File: Saves the patched APK or XAPK directly to your storage.</string>
-    <string name="method_legacy_desc">Legacy Installer: Fallback system package installer.</string>
+    <string name="method_direct_desc">Mounts patched libraries directly into the installed app without reinstalling.</string>
+    <string name="method_shizuku_desc">Uses elevated ADB service to install split APKs or XAPKs without root.</string>
+    <string name="method_normal_desc">Standard system installation via the package session installer.</string>
+    <string name="method_save_desc">Saves the patched APK or XAPK directly to your storage.</string>
+    <string name="method_legacy_desc">Fallback installation using the legacy system package installer.</string>
     <string name="drop_files_title">Select APK or XAPK files</string>
     <string name="drop_files_subtitle">Supports split APKs, XAPK, and standalone APKs</string>
     <string name="clear_files">Clear</string>
@@ -275,7 +275,7 @@ You can migrate manually instead: export the signing key from UmaPatcher-Edge\'s
     <string name="plugins_installed_count">%1$d installed</string>
     <string name="capability_root">Root</string>
     <string name="capability_shizuku">Shizuku</string>
-    <string name="capability_16kb">16KB Alignment</string>
+    <string name="capability_16kb">16KB</string>
 
     <!-- App Management -->
     <string name="game_management_title">Game Management</string>

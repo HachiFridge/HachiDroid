@@ -161,7 +161,7 @@
     <string name="update_retry">Повторить</string>
     <string name="mod_source_github">Релизы GitHub</string>
     <string name="mod_source_local">Локальный файл (.so)</string>
-    <string name="tap_to_select_mod_lib">Нажмите, чтобы выбрать локальный .so-файл</string>
+    <string name="tap_to_select_mod_lib">Выбрать локальный файл .so</string>
     <string name="patch_finished_in">Готово за %1$s с</string>
     <string name="stop_patching_and_cleanup">Остановить патчинг</string>
     <string name="launch_game">Запустить игру</string>
@@ -204,11 +204,11 @@
     <string name="target_source_files">Файлы APK</string>
     <string name="select_install_method">Способ установки</string>
     <string name="select_install_method_desc">Выберите способ установки пропатченной игры на это устройство.</string>
-    <string name="method_direct_desc">Direct Root: Монтирует пропатченные библиотеки прямо в установленную игру без переустановки.</string>
-    <string name="method_shizuku_desc">Shizuku: Использует службу ADB для установки split APK / XAPK без root-прав.</string>
-    <string name="method_normal_desc">Установщик пакетов: Стандартная системная установка через session installer.</string>
-    <string name="method_save_desc">Экспорт файла: Сохраняет пропатченный APK или XAPK файл напрямую в хранилище устройства.</string>
-    <string name="method_legacy_desc">Устаревший установщик: Резервный системный установщик пакетов.</string>
+    <string name="method_direct_desc">Монтирует пропатченные библиотеки прямо в установленную игру без переустановки.</string>
+    <string name="method_shizuku_desc">Использует службу ADB для установки split APK и XAPK без root-прав.</string>
+    <string name="method_normal_desc">Стандартная системная установка через установщик сессий.</string>
+    <string name="method_save_desc">Сохраняет пропатченный APK или XAPK прямо в хранилище устройства.</string>
+    <string name="method_legacy_desc">Резервная установка через устаревший системный установщик пакетов.</string>
     <string name="drop_files_title">Выберите файлы APK или XAPK</string>
     <string name="drop_files_subtitle">Поддерживаются split APK, XAPK и обычные APK</string>
     <string name="clear_files">Очистить</string>
@@ -223,7 +223,7 @@
     <string name="plugins_installed_count">Установлено: %1$d</string>
     <string name="capability_root">Root</string>
     <string name="capability_shizuku">Shizuku</string>
-    <string name="capability_16kb">Выравнивание 16КБ</string>
+    <string name="capability_16kb">16 КБ</string>
 
     <!-- App Management -->
     <string name="game_management_title">Управление играми</string>

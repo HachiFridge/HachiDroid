@@ -158,7 +158,7 @@
     <string name="update_retry">Thử lại</string>
     <string name="mod_source_github">Phiên bản GitHub</string>
     <string name="mod_source_local">Tệp cục bộ (.so)</string>
-    <string name="tap_to_select_mod_lib">Nhấn vào đây để chọn tệp .so cục bộ</string>
+    <string name="tap_to_select_mod_lib">Chọn tệp .so cục bộ</string>
     <string name="patch_finished_in">Hoàn tất trong %1$s giây</string>
     <string name="stop_patching_and_cleanup">Dừng vá</string>
     <string name="launch_game">Bắt đầu game</string>
@@ -201,11 +201,11 @@
     <string name="target_source_files">Tệp APK</string>
     <string name="select_install_method">Phương thức cài đặt</string>
     <string name="select_install_method_desc">Chọn cách cài đặt trò chơi đã vá trên thiết bị này.</string>
-    <string name="method_direct_desc">Direct Root: Gắn trực tiếp các thư viện đã vá vào ứng dụng đã cài đặt mà không cần cài đặt lại.</string>
-    <string name="method_shizuku_desc">Shizuku: Sử dụng dịch vụ ADB nâng cao để cài đặt split APK / XAPK mà không cần root.</string>
-    <string name="method_normal_desc">Trình cài đặt gói: Cài đặt hệ thống tiêu chuẩn qua trình cài đặt phiên.</string>
-    <string name="method_save_desc">Xuất tệp: Lưu trực tiếp APK hoặc XAPK đã vá vào bộ nhớ của bạn.</string>
-    <string name="method_legacy_desc">Trình cài đặt cũ: Trình cài đặt gói hệ thống dự phòng.</string>
+    <string name="method_direct_desc">Gắn trực tiếp các thư viện đã vá vào ứng dụng đã cài đặt mà không cần cài đặt lại.</string>
+    <string name="method_shizuku_desc">Sử dụng dịch vụ ADB nâng cao để cài đặt split APK hoặc XAPK mà không cần root.</string>
+    <string name="method_normal_desc">Cài đặt hệ thống tiêu chuẩn qua trình cài đặt phiên.</string>
+    <string name="method_save_desc">Lưu trực tiếp APK hoặc XAPK đã vá vào bộ nhớ của bạn.</string>
+    <string name="method_legacy_desc">Phương thức dự phòng dùng trình cài đặt gói hệ thống cũ.</string>
     <string name="drop_files_title">Chọn tệp APK hoặc XAPK</string>
     <string name="drop_files_subtitle">Hỗ trợ split APK, XAPK và APK độc lập</string>
     <string name="clear_files">Xóa</string>
@@ -220,7 +220,7 @@
     <string name="plugins_installed_count">Đã cài đặt %1$d</string>
     <string name="capability_root">Root</string>
     <string name="capability_shizuku">Shizuku</string>
-    <string name="capability_16kb">Căn chỉnh 16KB</string>
+    <string name="capability_16kb">16KB</string>
 
     <!-- App Management -->
     <string name="game_management_title">Quản lý trò chơi</string>

@@ -181,7 +181,7 @@
     <!-- Local Mod Source configuration -->
     <string name="mod_source_github">GitHubリリース</string>
     <string name="mod_source_local">ローカルファイル (.so)</string>
-    <string name="tap_to_select_mod_lib">タップしてローカルの .so ファイルを選択</string>
+    <string name="tap_to_select_mod_lib">ローカルの .so ファイルを選択</string>
 
     <!-- Patching screen actions -->
     <string name="patch_finished_in">%1$s 秒で完了</string>
@@ -236,11 +236,11 @@
     <string name="target_source_files">APKファイル</string>
     <string name="select_install_method">インストール方式</string>
     <string name="select_install_method_desc">このデバイスへのパッチ適用済みゲームのインストール方法を選択します。</string>
-    <string name="method_direct_desc">Direct Root: 再インストールを行わず、パッチ済みライブラリをインストール済みアプリに直接マウントします。</string>
-    <string name="method_shizuku_desc">Shizuku: 昇格したADBサービスを使用してRoot権限なしで分割APK / XAPKをインストールします。</string>
-    <string name="method_normal_desc">パッケージインストーラー: セッションインストーラーを使用した標準的なシステムインストール。</string>
-    <string name="method_save_desc">ファイルを出力: パッチ適用済みのAPKまたはXAPKをストレージに直接保存します。</string>
-    <string name="method_legacy_desc">レガシーインストーラー: 代替のシステムパッケージインストーラー。</string>
+    <string name="method_direct_desc">再インストールを行わず、パッチ済みライブラリをインストール済みアプリに直接マウントします。</string>
+    <string name="method_shizuku_desc">昇格した ADB サービスを使用し、Root 権限なしで分割 APK / XAPK をインストールします。</string>
+    <string name="method_normal_desc">セッションインストーラーによる標準のシステムインストールです。</string>
+    <string name="method_save_desc">パッチ済みの APK または XAPK をストレージに直接保存します。</string>
+    <string name="method_legacy_desc">旧式のシステムパッケージインストーラーを使用するフォールバック方式です。</string>
     <string name="drop_files_title">APKまたはXAPKファイルを選択</string>
     <string name="drop_files_subtitle">分割APK、XAPK、単一APKに対応</string>
     <string name="clear_files">クリア</string>
@@ -255,7 +255,7 @@
     <string name="plugins_installed_count">%1$d個 インストール済み</string>
     <string name="capability_root">Root</string>
     <string name="capability_shizuku">Shizuku</string>
-    <string name="capability_16kb">16KBアライメント</string>
+    <string name="capability_16kb">16KB</string>
 
     <!-- App Management -->
     <string name="game_management_title">ゲーム管理</string>

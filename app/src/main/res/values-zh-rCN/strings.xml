@@ -158,7 +158,7 @@
     <string name="update_retry">重试</string>
     <string name="mod_source_github">GitHub 发布版</string>
     <string name="mod_source_local">本地文件 (.so)</string>
-    <string name="tap_to_select_mod_lib">点击此处选择本地 .so 文件</string>
+    <string name="tap_to_select_mod_lib">选择本地 .so 文件</string>
     <string name="patch_finished_in">%1$s 秒完成</string>
     <string name="stop_patching_and_cleanup">停止补丁</string>
     <string name="launch_game">开始游戏</string>
@@ -201,11 +201,11 @@
     <string name="target_source_files">APK 文件</string>
     <string name="select_install_method">安装方式</string>
     <string name="select_install_method_desc">选择补丁游戏在此设备上的安装方式。</string>
-    <string name="method_direct_desc">Direct Root：无需重新安装，直接将补丁库挂载进已安装的游戏中。</string>
-    <string name="method_shizuku_desc">Shizuku：使用具有提权权限的 ADB 服务在无需 Root 的情况下安装拆分 APK / XAPK。</string>
-    <string name="method_normal_desc">应用安装程序：通过系统会话安装器进行标准安装。</string>
-    <string name="method_save_desc">导出文件：将打好补丁的 APK 或 XAPK 直接保存到你的存储空间。</string>
-    <string name="method_legacy_desc">传统安装程序：备用系统应用安装程序。</string>
+    <string name="method_direct_desc">无需重新安装，直接将补丁库挂载进已安装的游戏中。</string>
+    <string name="method_shizuku_desc">使用提权的 ADB 服务，在无需 Root 的情况下安装拆分 APK 或 XAPK。</string>
+    <string name="method_normal_desc">通过系统会话安装器进行标准安装。</string>
+    <string name="method_save_desc">将已打补丁的 APK 或 XAPK 直接保存到你的存储空间。</string>
+    <string name="method_legacy_desc">使用备用系统应用安装程序进行安装。</string>
     <string name="drop_files_title">选择 APK 或 XAPK 文件</string>
     <string name="drop_files_subtitle">支持拆分 APK、XAPK 和独立 APK</string>
     <string name="clear_files">清除</string>
@@ -220,7 +220,7 @@
     <string name="plugins_installed_count">%1$d 个已安装</string>
     <string name="capability_root">Root</string>
     <string name="capability_shizuku">Shizuku</string>
-    <string name="capability_16kb">16KB 对齐</string>
+    <string name="capability_16kb">16KB</string>
 
     <!-- App Management -->
     <string name="game_management_title">游戏管理</string>
