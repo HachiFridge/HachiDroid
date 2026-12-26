@@ -499,8 +499,8 @@ class ClientPatcher(
             // about them; they must still land stored for the 16 KB alignment to hold.
             (shellPatcher?.let { patcher ->
                 patcher.archivePaths.toSet() +
-                    client.plugins.enabledPluginFiles(context)
-                        .map { patcher.archivePath(client.plugins.prefixedName(it.name)) }
+                    profile.plugins.enabledPluginFiles(context)
+                        .map { patcher.archivePath(profile.plugins.prefixedName(it.name)) }
                         .toSet()
             } ?: emptySet<String>())
 
@@ -655,8 +655,7 @@ class ClientPatcher(
 
         try {
             timed("rebuild apk", filename) {
-                apkWriter.setWriteProgress { path, _, _ ->
-                    log(path)
+                apkWriter.setWriteProgress { _, _, _ ->
                     progress = ++writtenFiles / fileCount.toFloat()
                 }
                 val aligner = com.reandroid.archive.writer.ZipAligner.apkAligner()
@@ -752,8 +751,8 @@ class ClientPatcher(
             if (!markSplit(SplitApkType.CONFIG_ARM64)) return false
 
             val libsDir = profile.libraries.directory(context)
-            val plugins = client.plugins.enabledPluginFiles(context)
-                .map { client.plugins.prefixedName(it.name) to it }
+            val plugins = profile.plugins.enabledPluginFiles(context)
+                .map { profile.plugins.prefixedName(it.name) to it }
             val patched = timed("patch libraries", filename) {
                 patcher.patchConfigSplit(extractDir, libsDir, plugins) { line -> log(line) }
             }
@@ -1147,7 +1146,7 @@ class ClientPatcher(
     private suspend fun syncModLibrary(context: Context): String? {
         task = context.getString(R.string.syncing_app_libs)
         progress = -1f
-        return client.modSource.ensure(context, ::log) { fraction -> progress = fraction }
+        return profile.modSource.ensure(context, ::log) { fraction -> progress = fraction }
     }
 
     companion object {

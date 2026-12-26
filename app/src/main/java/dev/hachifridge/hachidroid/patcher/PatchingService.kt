@@ -226,6 +226,9 @@ class PatchingService : Service() {
 
         fun stop(context: Context) {
             isRunning = false
+            currentTitle = ""
+            currentTask = ""
+            currentProgress = -1f
             val inst = instance
             if (inst != null) {
                 try {

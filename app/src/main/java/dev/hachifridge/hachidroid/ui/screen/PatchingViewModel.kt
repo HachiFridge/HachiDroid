@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * One pipeline stage, merged across every file it ran on. [completed]/[total] drive the
@@ -97,7 +98,9 @@ class PatchingViewModel : ViewModel() {
     var failureReason by mutableStateOf<String?>(null)
     /** Task that was still running when the run failed, i.e. where it stopped. */
     var failedTask by mutableStateOf<String?>(null)
+    @Volatile
     private var lastReportedTask: String? = null
+    private val lastDiagnosticRef = AtomicReference<String?>(null)
     
     var sfFile by mutableStateOf<File?>(null)
     var sfCallback: (Boolean) -> Unit = {}
@@ -117,6 +120,10 @@ class PatchingViewModel : ViewModel() {
 
     /** Sends a line to the screen and to the log file, so both always say the same thing. */
     private fun emit(line: String) {
+        if (line.isNotBlank() && !line.startsWith("· ") && !line.startsWith("-- ")) {
+            val first = line.lineSequence().firstOrNull { it.isNotBlank() }?.trim()?.take(300)
+            if (first != null) lastDiagnosticRef.set(first)
+        }
         logChannel.trySend(line)
         runLog?.append(line)
     }
@@ -135,6 +142,11 @@ class PatchingViewModel : ViewModel() {
         failureReason = null
         failedTask = null
         lastReportedTask = null
+        lastDiagnosticRef.set(null)
+        sfFile = null
+        sfCallback = {}
+        legacyFile = null
+        legacyCallback = {}
         currentTask = workingStr
     }
 
@@ -158,10 +170,8 @@ class PatchingViewModel : ViewModel() {
     ) {
         val patcher = PatcherLauncher.patcher ?: return
 
-        // This ViewModel is activity-scoped, so every visit to the screen reuses the instance and
-        // the previous run's state is still here. A different patcher means a new run: drop what
-        // the last one left behind, or the screen keeps showing the other game's log and verdict
-        // while the run that is waiting for its callbacks never starts.
+        // Guard against re-running the same patcher on recomposition/configuration change.
+        // A different patcher means a new run: drop what the last one left behind.
         val newRun = patcher !== activePatcher
         if (!newRun && (completed || PatcherLauncher.patching)) return
 
@@ -170,6 +180,7 @@ class PatchingViewModel : ViewModel() {
         failureReason = null
         failedTask = null
         lastReportedTask = null
+        lastDiagnosticRef.set(null)
 
         val workingStr = context.getString(R.string.working)
         if (newRun) {
@@ -182,7 +193,11 @@ class PatchingViewModel : ViewModel() {
 
         patcher.setCallbacks(
             onLog = { line -> emit(line) },
-            onStage = { label, detail, seconds -> recordStage(label, detail, seconds) },
+            onStage = { label, detail, seconds ->
+                viewModelScope.launch(Dispatchers.Main) {
+                    recordStage(label, detail, seconds)
+                }
+            },
             onProgress = { p ->
                 viewModelScope.launch(Dispatchers.Main) {
                     progress = p
@@ -241,7 +256,11 @@ class PatchingViewModel : ViewModel() {
                     emit(verdict)
                     runLog?.close(verdict)
                     runLog = null
-                    currentTask = context.getString(R.string.completed)
+                    currentTask = when {
+                        patcher.isCancelled -> patchCancelledMsg
+                        success -> context.getString(R.string.completed)
+                        else -> failureReason ?: patchFailedMsg
+                    }
                 }
             }
         }
@@ -252,12 +271,17 @@ class PatchingViewModel : ViewModel() {
      * and blank lines describe progress, not a cause, so they never become the reason.
      */
     private fun lastDiagnosticLine(): String? {
+        // Prefer the atomic snapshot updated synchronously in emit() so we never miss lines
+        // still queued in logChannel when runPatcher finishes.
+        lastDiagnosticRef.get()?.let { return it }
         val entry = log.lastOrNull { line ->
             line.isNotBlank() && !line.startsWith("· ") && !line.startsWith("-- ")
         } ?: return null
         // A stack trace arrives as one multi-line entry; its first line carries the cause.
         return entry.lineSequence().firstOrNull { it.isNotBlank() }?.trim()?.take(300)
-    }    fun handleSaveFileResult(context: Context, uri: Uri?, completedStr: String) {
+    }
+
+    fun handleSaveFileResult(context: Context, uri: Uri?, completedStr: String) {
         // Snapshot the pending file before leaving the main thread. Reading the field inside the
         // IO coroutine meant a cleared field bailed out through `return@launch`, which also skipped
         // the callback the patcher is waiting on, so the run would hang instead of failing.

@@ -155,17 +155,26 @@ class LibrarySet(
         shellProtected = shellProtected
     )
 
+    @Volatile
+    private var legacyGlbMigrated = false
+
+    private data class AlignmentCacheKey(val path: String, val size: Long, val lastModified: Long)
+    private val alignmentCache = java.util.concurrent.ConcurrentHashMap<AlignmentCacheKey, Boolean>()
+
     fun directory(context: Context): File {
         val dir = context.filesDir.resolve(directoryName)
-        // Migration for Global profile: if libs_glb does not exist or has no restored artifacts,
+        // One-shot migration for Global profile: if libs_glb does not exist or has no restored artifacts,
         // copy any existing restored artifacts from the legacy "libs" folder.
-        if (directoryName == "libs_glb" && (!dir.exists() || dir.list().isNullOrEmpty())) {
-            val legacy = context.filesDir.resolve("libs")
-            if (legacy.isDirectory) {
-                dir.mkdirs()
-                listOf("libil2cpp.so", "global-metadata.dat", "build.stamp").forEach { name ->
-                    val file = legacy.resolve(name)
-                    if (file.isFile) file.copyTo(dir.resolve(name), overwrite = true)
+        if (directoryName == "libs_glb" && !legacyGlbMigrated) {
+            legacyGlbMigrated = true
+            if (!dir.exists() || dir.list().isNullOrEmpty()) {
+                val legacy = context.filesDir.resolve("libs")
+                if (legacy.isDirectory) {
+                    dir.mkdirs()
+                    listOf("libil2cpp.so", "global-metadata.dat", "build.stamp").forEach { name ->
+                        val file = legacy.resolve(name)
+                        if (file.isFile) file.copyTo(dir.resolve(name), overwrite = true)
+                    }
                 }
             }
         }
@@ -269,8 +278,14 @@ class LibrarySet(
      * Only a shared object has `PT_LOAD` segments to check; a game asset such as the il2cpp
      * metadata is not an ELF, so there is no alignment to report for it.
      */
-    private fun alignmentOf(name: String, file: File): Boolean? =
-        if (!isLibraryName(name)) null else NativeLibAlignment.inspect(file)?.is16KbCompatible
+    private fun alignmentOf(name: String, file: File): Boolean? {
+        if (!isLibraryName(name)) return null
+        val key = AlignmentCacheKey(file.path, file.length(), file.lastModified())
+        alignmentCache[key]?.let { return it }
+        return NativeLibAlignment.inspect(file)?.is16KbCompatible?.also {
+            alignmentCache[key] = it
+        }
+    }
 
     /**
      * What one import pass produced. [skipped] keeps the picked names that carried nothing we

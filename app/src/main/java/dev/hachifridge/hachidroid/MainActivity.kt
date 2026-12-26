@@ -19,10 +19,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -195,6 +194,24 @@ private fun MainContent(viewModel: MainViewModel = viewModel()) {
     val backStack = rememberNavBackStack(Destination.Home)
     val navigator = remember { Navigator(backStack) }
     val context = LocalContext.current
+    val motion = MaterialTheme.motionScheme
+    val spatialSpec = motion.defaultSpatialSpec<IntOffset>()
+    val effectsInSpec = motion.defaultEffectsSpec<Float>()
+    val effectsOutSpec = motion.fastEffectsSpec<Float>()
+
+    val popTransform: AnimatedContentTransitionScope<*>.() -> ContentTransform = {
+        ContentTransform(
+            targetContentEnter = slideIntoContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.End,
+                initialOffset = { -it / 4 },
+                animationSpec = spatialSpec
+            ) + fadeIn(animationSpec = effectsInSpec),
+            initialContentExit = slideOutOfContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.End,
+                animationSpec = spatialSpec
+            ) + fadeOut(animationSpec = effectsOutSpec)
+        )
+    }
 
     if (viewModel.rootInitialized.value) {
         NavDisplay(
@@ -211,41 +228,17 @@ private fun MainContent(viewModel: MainViewModel = viewModel()) {
                 ContentTransform(
                     targetContentEnter = slideIntoContainer(
                         towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                        animationSpec = tween(300, easing = FastOutSlowInEasing)
-                    ) + fadeIn(animationSpec = tween(250)),
+                        animationSpec = spatialSpec
+                    ) + fadeIn(animationSpec = effectsInSpec),
                     initialContentExit = slideOutOfContainer(
                         towards = AnimatedContentTransitionScope.SlideDirection.Start,
                         targetOffset = { it / 4 },
-                        animationSpec = tween(300, easing = FastOutSlowInEasing)
-                    ) + fadeOut(animationSpec = tween(200))
+                        animationSpec = spatialSpec
+                    ) + fadeOut(animationSpec = effectsOutSpec)
                 )
             },
-            popTransitionSpec = {
-                ContentTransform(
-                    targetContentEnter = slideIntoContainer(
-                        towards = AnimatedContentTransitionScope.SlideDirection.End,
-                        initialOffset = { -it / 4 },
-                        animationSpec = tween(300, easing = FastOutSlowInEasing)
-                    ) + fadeIn(animationSpec = tween(250)),
-                    initialContentExit = slideOutOfContainer(
-                        towards = AnimatedContentTransitionScope.SlideDirection.End,
-                        animationSpec = tween(300, easing = FastOutSlowInEasing)
-                    ) + fadeOut(animationSpec = tween(200))
-                )
-            },
-            predictivePopTransitionSpec = { _ ->
-                ContentTransform(
-                    targetContentEnter = slideIntoContainer(
-                        towards = AnimatedContentTransitionScope.SlideDirection.End,
-                        initialOffset = { -it / 4 },
-                        animationSpec = tween(300, easing = FastOutSlowInEasing)
-                    ) + fadeIn(animationSpec = tween(250)),
-                    initialContentExit = slideOutOfContainer(
-                        towards = AnimatedContentTransitionScope.SlideDirection.End,
-                        animationSpec = tween(300, easing = FastOutSlowInEasing)
-                    ) + fadeOut(animationSpec = tween(200))
-                )
-            },
+            popTransitionSpec = popTransform,
+            predictivePopTransitionSpec = { _ -> popTransform() },
             entryProvider = entryProvider {
                 entry<Destination.Home> { HomeScreen(navigator) }
                 entry<Destination.Settings> { SettingsScreen(navigator) }

@@ -37,41 +37,43 @@ class GameManagementViewModel : ViewModel() {
     val clients: StateFlow<List<ManagedGameClient>> = _clients.asStateFlow()
 
     fun loadApps(context: Context) {
+        val appContext = context.applicationContext
         viewModelScope.launch {
-            val pm = context.packageManager
-            val installedPackages = withContext(Dispatchers.IO) {
-                GameChecker.getAllPackageInfo(pm).filterNotNull()
-            }
+            val list = withContext(Dispatchers.IO) {
+                val pm = appContext.packageManager
+                val installedPackages = GameChecker.getAllPackageInfo(pm).filterNotNull()
+                val currentTarget = GameChecker.currentPackageName ?: GameChecker.packageNames.firstOrNull()
 
-            val currentTarget = GameChecker.currentPackageName ?: GameChecker.packageNames[0]
+                installedPackages.map { pkg ->
+                    val appLabel = pkg.applicationInfo?.let { info ->
+                        try {
+                            pm.getApplicationLabel(info).toString()
+                        } catch (_: Exception) {
+                            pkg.packageName
+                        }
+                    } ?: pkg.packageName
 
-            val list = installedPackages.map { pkg ->
-                val appLabel = try {
-                    pm.getApplicationLabel(pkg.applicationInfo!!).toString()
-                } catch (_: Exception) {
-                    pkg.packageName
+                    val matchedProfile = ClientProfile.fromPackageName(pkg.packageName)
+                    val regionTag = matchedProfile?.regionTag ?: "Custom"
+                    val regionName = matchedProfile?.let { appContext.getString(it.regionLabelRes) }
+                        ?: when (GameChecker.client) {
+                            Client.TRACEN -> "UM:PD"
+                            Client.ASTRAEA -> "PC:RD"
+                        }
+
+                    val isPatched = checkIfPatched(pkg)
+
+                    ManagedGameClient(
+                        packageInfo = pkg,
+                        packageName = pkg.packageName,
+                        appName = appLabel,
+                        versionName = pkg.versionName ?: "Unknown",
+                        regionLabel = regionName,
+                        regionTag = regionTag,
+                        isCurrentTarget = pkg.packageName == currentTarget,
+                        isPatched = isPatched
+                    )
                 }
-
-                val matchedProfile = ClientProfile.fromPackageName(pkg.packageName)
-                val regionTag = matchedProfile?.regionTag ?: "Custom"
-                val regionName = matchedProfile?.let { context.getString(it.regionLabelRes) }
-                    ?: when (GameChecker.client) {
-                        Client.TRACEN -> "UM:PD"
-                        Client.ASTRAEA -> "PC:RD"
-                    }
-
-                val isPatched = checkIfPatched(pkg)
-
-                ManagedGameClient(
-                    packageInfo = pkg,
-                    packageName = pkg.packageName,
-                    appName = appLabel,
-                    versionName = pkg.versionName ?: "Unknown",
-                    regionLabel = regionName,
-                    regionTag = regionTag,
-                    isCurrentTarget = pkg.packageName == currentTarget,
-                    isPatched = isPatched
-                )
             }
 
             _clients.value = list

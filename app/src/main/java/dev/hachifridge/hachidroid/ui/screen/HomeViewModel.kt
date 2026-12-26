@@ -168,6 +168,8 @@ class HomeViewModel : ViewModel() {
 
     /** The probe that settles the picked build; only the newest pick's answer may land. */
     private var splitsJob: kotlinx.coroutines.Job? = null
+    private var cachedPickUris: List<Uri>? = null
+    private var cachedPickShape: PickShape? = null
 
     private fun observeClientChanges(context: Context) {
         clientJob?.cancel()
@@ -248,10 +250,18 @@ class HomeViewModel : ViewModel() {
         if (uris.isEmpty() && !profile.shellProtected) {
             return PickShape(packed = false, stamp = null)
         }
+        if (uris.isNotEmpty() && cachedPickUris == uris) {
+            cachedPickShape?.let { return it }
+        }
         val info = withContext(Dispatchers.IO) { ShellDetection.inspect(context, uris) }
         val detectedProfile = info.packageName?.let { ClientProfile.fromPackageName(it) }
         val baseProtected = detectedProfile?.shellProtected ?: profile.shellProtected
-        return PickShape(baseProtected || info.protected, info.versionStamp, info.packageName)
+        return PickShape(baseProtected || info.protected, info.versionStamp, info.packageName).also {
+            if (uris.isNotEmpty()) {
+                cachedPickUris = uris
+                cachedPickShape = it
+            }
+        }
     }
 
     /**
@@ -467,7 +477,7 @@ class HomeViewModel : ViewModel() {
      * archives, so it runs off the main thread; a pick that changes the answer also changes which
      * libraries the checklist asks for.
      */
-    fun updatePatchSplits(context: Context, uris: List<Uri>) {
+    fun updatePatchSplits(context: Context, uris: List<Uri>, persist: Boolean = true) {
         patchSplits = uris
         // A newer pick supersedes the probe that is still running: without this, clearing the
         // picker and then letting an older Global probe finish would describe a build that is no
@@ -478,7 +488,7 @@ class HomeViewModel : ViewModel() {
             if (patchSplits != uris) return@launch
             val detected = shape.packageName?.let { ClientProfile.fromPackageName(it) }
             val targetProfile = detected ?: profile
-            if (uris.isNotEmpty()) {
+            if (uris.isNotEmpty() && (persist || detected != null && detected != profile)) {
                 val joined = uris.joinToString("\n") { it.toString() }
                 context.dataStore.edit {
                     it[targetProfile.fileUrisKey] = joined
@@ -511,7 +521,7 @@ class HomeViewModel : ViewModel() {
     fun fetchMod(context: Context) {
         if (fetchingMod) return
         fetchingMod = true
-        val source = client.modSource
+        val source = profile.modSource
         viewModelScope.launch {
             val outcome = source.download(context)
             readModState(context)
@@ -549,7 +559,7 @@ class HomeViewModel : ViewModel() {
 
     fun setModSource(context: Context, source: String) {
         modSourceKind = source
-        val key = client.modSource.sourceKey
+        val key = profile.modSource.sourceKey
         viewModelScope.launch {
             context.dataStore.edit { it[key] = source }
         }
@@ -577,7 +587,7 @@ class HomeViewModel : ViewModel() {
 
     fun addPlugin(context: Context, uri: Uri) {
         viewModelScope.launch {
-            val store = client.plugins
+            val store = profile.plugins
             val added = withContext(Dispatchers.IO) { store.addPlugin(context, uri) }
             if (added == null) {
                 context.showToast(context.getString(R.string.failed_to_add_plugin), Toast.LENGTH_SHORT)
@@ -590,7 +600,7 @@ class HomeViewModel : ViewModel() {
 
     fun setPluginEnabled(context: Context, fileName: String, enabled: Boolean) {
         viewModelScope.launch {
-            val store = client.plugins
+            val store = profile.plugins
             _plugins.value = withContext(Dispatchers.IO) {
                 store.setEnabled(context, fileName, enabled)
                 store.listPlugins(context)
@@ -600,7 +610,7 @@ class HomeViewModel : ViewModel() {
 
     fun removePlugin(context: Context, fileName: String) {
         viewModelScope.launch {
-            val store = client.plugins
+            val store = profile.plugins
             _plugins.value = withContext(Dispatchers.IO) {
                 store.removePlugin(context, fileName)
                 store.listPlugins(context)
