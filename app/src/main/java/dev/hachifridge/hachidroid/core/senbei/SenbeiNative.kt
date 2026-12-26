@@ -6,7 +6,7 @@ import com.google.gson.annotations.SerializedName
 /**
  * Binding to the bundled `libsenbei_jni.so`.
  *
- * The library is built from `app/src/main/rust/senbei-jni` and only ships for `arm64-v8a`, so on
+ * The library is built from `app/src/main/rust/senbei-jni` for `arm64-v8a` and `x86_64`, so on
  * any other ABI loading fails. That is not an error worth crashing over: [isAvailable] reports it
  * once, and the UI simply does not offer on-device unpacking. Everything else in the app still works
  * with libraries the user supplies directly.

@@ -11,15 +11,17 @@ plugins {
 
 android {
     namespace = "dev.hachifridge.hachidroid"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "dev.hachifridge.hachidroid"
         minSdk = 24
         targetSdk = 37
 
-        versionCode = 9
-        versionName = "1.1.5"
+        versionCode = 10
+        versionName = "1.2.0"
 
         // Self-release identity, shared by the in-app updater and the About links.
         buildConfigField("String", "REPO_PATH", "\"HachiFridge/HachiDroid\"")
@@ -243,52 +245,79 @@ val senbeiNdkDir: File? = run {
     }
 }
 
-val buildSenbeiJni = tasks.register<Exec>("buildSenbeiJni") {
-    group = "build"
-    description = "Compiles libsenbei_jni.so for arm64-v8a and stages it as a JNI library."
+val senbeiTargets = listOf(
+    Triple("aarch64-linux-android", "arm64-v8a", "aarch64-linux-android24-clang"),
+    Triple("x86_64-linux-android", "x86_64", "x86_64-linux-android24-clang")
+)
 
-    val rustDir = senbeiRustDir
-    val stagedDir = senbeiJniLibsDir.get().asFile
-    val targetDir = senbeiCargoTargetDir.get().asFile
-    val cargo = System.getenv("CARGO")?.takeIf { it.isNotBlank() } ?: "cargo"
-    val ndk = senbeiNdkDir
-    val hostExe = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) ".cmd" else ""
+val senbeiBuildTasks = senbeiTargets.map { (rustTarget, abi, linkerName) ->
+    val taskSuffix = abi.replace('-', '_').replaceFirstChar { it.uppercaseChar() }
+    val outAbiDir = senbeiJniLibsDir.map { it.dir(abi) }
+    tasks.register<Exec>("buildSenbeiJni$taskSuffix") {
+        group = "build"
+        description = "Compiles libsenbei_jni.so for $abi and stages it as a JNI library."
 
-    // Nothing here may reference a script-level helper: onlyIf is stored in the configuration
-    // cache, and script objects cannot be serialized. JDK types and bound locals are fine.
-    onlyIf("cargo and an Android NDK are available") {
-        ndk != null && runCatching {
-            val process = ProcessBuilder(cargo, "--version").redirectErrorStream(true).start()
-            process.waitFor(20, TimeUnit.SECONDS) && process.exitValue() == 0
-        }.getOrDefault(false)
-    }
+        val rustDir = senbeiRustDir
+        val targetDir = senbeiCargoTargetDir.get().asFile
+        val cargo = System.getenv("CARGO")?.takeIf { it.isNotBlank() } ?: "cargo"
+        val rustup = System.getenv("RUSTUP")?.takeIf { it.isNotBlank() } ?: "rustup"
+        val ndk = senbeiNdkDir
+        val hostExe = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) ".cmd" else ""
+        val stagedAbiDir = outAbiDir.get().asFile
 
-    workingDir = rustDir
-    inputs.dir(File(rustDir, "src"))
-    inputs.file(File(rustDir, "Cargo.toml"))
-    outputs.dir(stagedDir)
-
-    environment("CARGO_TARGET_DIR", targetDir.absolutePath)
-    if (ndk != null) {
-        val prebuilt = File(ndk, "toolchains/llvm/prebuilt")
-            .listFiles()
-            ?.firstOrNull { File(File(it, "bin"), "llvm-strip$hostExe").isFile }
-            ?: File(ndk, "toolchains/llvm/prebuilt/windows-x86_64")
-        // minSdk 24: the platform API level the bridge is compiled against.
-        val linker = File(File(prebuilt, "bin"), "aarch64-linux-android24-clang$hostExe")
-        environment("CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER", linker.absolutePath)
-    }
-    commandLine(cargo, "build", "--release", "--target", "aarch64-linux-android")
-
-    doLast {
-        val built = File(targetDir, "aarch64-linux-android/release/libsenbei_jni.so")
-        if (!built.isFile) {
-            throw GradleException("senbei-jni: cargo produced no library at $built")
+        val linkerFile: File? = ndk?.let { ndkDir ->
+            val prebuilt = File(ndkDir, "toolchains/llvm/prebuilt")
+                .listFiles()
+                ?.firstOrNull { File(File(it, "bin"), "llvm-strip$hostExe").isFile }
+                ?: File(ndkDir, "toolchains/llvm/prebuilt/windows-x86_64")
+            File(File(prebuilt, "bin"), "$linkerName$hostExe")
         }
-        val destination = File(stagedDir, "arm64-v8a")
-        destination.mkdirs()
-        built.copyTo(File(destination, "libsenbei_jni.so"), overwrite = true)
+
+        // Nothing here may reference a script-level helper: onlyIf is stored in the configuration
+        // cache, and script objects cannot be serialized. JDK types and bound locals are fine.
+        onlyIf("cargo, Android NDK linker, and rust target $rustTarget are available") {
+            if (linkerFile == null || !linkerFile.isFile) return@onlyIf false
+            val hasCargo = runCatching {
+                val p = ProcessBuilder(cargo, "--version").redirectErrorStream(true).start()
+                p.waitFor(20, TimeUnit.SECONDS) && p.exitValue() == 0
+            }.getOrDefault(false)
+            if (!hasCargo) return@onlyIf false
+            runCatching {
+                val p = ProcessBuilder(rustup, "target", "list", "--installed")
+                    .redirectErrorStream(true).start()
+                val output = p.inputStream.bufferedReader().readText()
+                p.waitFor(20, TimeUnit.SECONDS) && p.exitValue() == 0 &&
+                    output.lineSequence().any { it.trim() == rustTarget }
+            }.getOrDefault(false)
+        }
+
+        workingDir = rustDir
+        inputs.dir(File(rustDir, "src"))
+        inputs.file(File(rustDir, "Cargo.toml"))
+        outputs.dir(stagedAbiDir)
+
+        environment("CARGO_TARGET_DIR", targetDir.absolutePath)
+        if (linkerFile != null) {
+            val envSuffix = rustTarget.uppercase(Locale.ROOT).replace('-', '_')
+            environment("CARGO_TARGET_${envSuffix}_LINKER", linkerFile.absolutePath)
+        }
+        commandLine(cargo, "build", "--release", "--target", rustTarget)
+
+        doLast {
+            val built = File(targetDir, "$rustTarget/release/libsenbei_jni.so")
+            if (!built.isFile) {
+                throw GradleException("senbei-jni: cargo produced no library at $built")
+            }
+            stagedAbiDir.mkdirs()
+            built.copyTo(File(stagedAbiDir, "libsenbei_jni.so"), overwrite = true)
+        }
     }
+}
+
+val buildSenbeiJni = tasks.register("buildSenbeiJni") {
+    group = "build"
+    description = "Compiles libsenbei_jni.so for all available Android ABIs."
+    dependsOn(senbeiBuildTasks)
 }
 
 android.sourceSets.getByName("main").jniLibs.directories.add(senbeiJniLibsDir.get().asFile.absolutePath)
@@ -340,6 +369,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.graphics.shapes)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.datastore.preferences)
