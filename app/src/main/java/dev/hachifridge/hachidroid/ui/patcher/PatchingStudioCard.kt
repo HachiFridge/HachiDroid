@@ -10,6 +10,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +33,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -54,11 +62,12 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -99,7 +108,11 @@ import dev.hachifridge.hachidroid.core.dataStore
 import dev.hachifridge.hachidroid.core.getPrefValue
 import dev.hachifridge.hachidroid.patcher.ClientPatcher
 import dev.hachifridge.hachidroid.shizuku.ShizukuState
+import dev.hachifridge.hachidroid.ui.component.CardHeader
+import dev.hachifridge.hachidroid.ui.component.ConnectedGroupGap
+import dev.hachifridge.hachidroid.ui.component.ConnectedShapes
 import dev.hachifridge.hachidroid.ui.component.SimpleOkCancelDialog
+import dev.hachifridge.hachidroid.ui.component.animateCornersAsState
 import dev.hachifridge.hachidroid.ui.navigation.Navigator
 import dev.hachifridge.hachidroid.ui.screen.HomeViewModel
 import dev.hachifridge.hachidroid.ui.theme.brand_success_dark
@@ -149,7 +162,9 @@ fun PatchingStudioCard(
     profile: ClientProfile = homeViewModel.profile,
     libraries: LibrarySet.Status = profile.libraries.emptyStatus(
         shellProtected = profile.shellProtected || homeViewModel.patchProtected
-    )
+    ),
+    shape: CornerBasedShape = ConnectedShapes.Card.middle,
+    modifier: Modifier = Modifier
 ) {
     // Protection belongs to the build/profile: Tracen covers both Uma releases and
     // only the packed one needs the split-set flow.
@@ -213,9 +228,7 @@ fun PatchingStudioCard(
                 }
             }
             fileUris = newFileUris
-            if (newFileUris.isEmpty()) {
-                saveFileUris(context, profile, newFileUris)
-            }
+            saveFileUris(context, profile, newFileUris)
         }
     }
 
@@ -265,8 +278,9 @@ fun PatchingStudioCard(
 
     // The studio's library section unpacks from these picks, and the build they belong to decides
     // which libraries are required, so the view model is kept in step here.
-    LaunchedEffect(fileUris, profile) {
-        homeViewModel.updatePatchSplits(context, fileUris.toList())
+    LaunchedEffect(fileUris, profile, stateLoaded) {
+        if (!stateLoaded) return@LaunchedEffect
+        homeViewModel.updatePatchSplits(context, fileUris.toList(), persist = false)
     }
 
     // Persist install method for this profile
@@ -281,9 +295,11 @@ fun PatchingStudioCard(
 
     // Shizuku permission listener. Disposable: Shizuku's dialog outlives this screen, and a grant
     // arriving after it was left used to launch a patch from a card that no longer exists.
-    DisposableEffect(navigator, currentMethod, fileUris, profile) {
+    DisposableEffect(navigator, currentMethod, fileUris, profile, shellProtected) {
         MainActivity.onShizukuPermissionResult = { grantResult ->
-            if (grantResult == PackageManager.PERMISSION_GRANTED) {
+            if (grantResult == PackageManager.PERMISSION_GRANTED &&
+                (!shellProtected || fileUris.isNotEmpty())
+            ) {
                 PatcherLauncher.launch(
                     navigator,
                     ClientPatcher(
@@ -306,8 +322,8 @@ fun PatchingStudioCard(
     val selectedFilesUnavailable = stringResource(R.string.selected_files_no_longer_available)
     val pendingUpdateDeepLink by mainViewModel.pendingUpdateDeepLink
 
-    LaunchedEffect(pendingUpdateDeepLink, profile) {
-        if (!pendingUpdateDeepLink) return@LaunchedEffect
+    LaunchedEffect(pendingUpdateDeepLink, profile, stateLoaded, installMethodLoaded) {
+        if (!pendingUpdateDeepLink || !stateLoaded || !installMethodLoaded) return@LaunchedEffect
         mainViewModel.pendingUpdateDeepLink.value = false
 
         // The saved method belongs to the build shape that was selected when it was chosen; a
@@ -375,7 +391,7 @@ fun PatchingStudioCard(
 
     // Install Method Modal Bottom Sheet
     if (showMethodSheet) {
-        val sheetState = rememberModalBottomSheetState()
+        val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
         ModalBottomSheet(
             onDismissRequest = { showMethodSheet = false },
             sheetState = sheetState,
@@ -401,15 +417,31 @@ fun PatchingStudioCard(
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(ConnectedGroupGap)
                 ) {
-                    methods.forEach { method ->
+                    methods.forEachIndexed { index, method ->
                         val isSelected = currentMethod == method
                         val isAvailable = when (method) {
                             PatcherInstallMethod.DIRECT -> isRootAvailable && canPatchInstalled
                             PatcherInstallMethod.SHIZUKU -> isShizukuAvailable
                             else -> true
                         }
+
+                        val methodBg by animateColorAsState(
+                            targetValue = if (isSelected) {
+                                MaterialTheme.colorScheme.surfaceContainerLowest
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHighest
+                            },
+                            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                            label = "methodCardBg"
+                        )
+                        val methodBorder by animateColorAsState(
+                            targetValue = if (isSelected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outlineVariant,
+                            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                            label = "methodCardBorder"
+                        )
 
                         Surface(
                             modifier = Modifier
@@ -423,16 +455,9 @@ fun PatchingStudioCard(
                                     }
                                     showMethodSheet = false
                                 },
-                            shape = RoundedCornerShape(16.dp),
-                            color = if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHighest
-                            },
-                            border = BorderStroke(
-                                1.dp,
-                                if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                            )
+                            shape = ConnectedShapes.Card.inColumn(index, methods.size),
+                            color = methodBg,
+                            border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, methodBorder)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -453,7 +478,7 @@ fun PatchingStudioCard(
                                             text = stringResource(method.titleRes),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                         val indicatorText = when (method) {
                                             PatcherInstallMethod.DIRECT -> if (isAvailable) stringResource(R.string.install_state_available) else stringResource(R.string.install_state_root_required)
@@ -475,7 +500,7 @@ fun PatchingStudioCard(
                                     Text(
                                         text = stringResource(method.descRes),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 if (isSelected) {
@@ -494,74 +519,70 @@ fun PatchingStudioCard(
         }
     }
 
+    val animatedShape = animateCornersAsState(shape)
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+        shape = animatedShape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Header Row: Title + Interactive Method Selector Pill
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Tinted M3E CardHeader band: Title + Interactive Method Selector Pill
+            CardHeader(
+                title = stringResource(R.string.patch_studio),
+                leading = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_apk_install),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                },
+                trailing = {
+                    AssistChip(
+                        onClick = { showMethodSheet = true },
+                        label = {
+                            Text(
+                                text = stringResource(currentMethod.titleRes),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = currentMethod.icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.ArrowDropDown,
+                            contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                },
+                shape = RoundedCornerShape(50),
+                colors = AssistChipDefaults.assistChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            )
+                }
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_apk_install),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    text = stringResource(R.string.patch_studio),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(Modifier.weight(1f))
-
-                // Interactive Install Method Chip opens the bottom sheet
-                AssistChip(
-                    onClick = { showMethodSheet = true },
-                    label = {
-                        Text(
-                            text = stringResource(currentMethod.titleRes),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = currentMethod.icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.ArrowDropDown,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = AssistChipDefaults.assistChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                    ),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                )
-            }
 
             // A shell-protected client's entry point is always the split set, so both the source
             // switch and the "installed game" state would only be dead UI.
@@ -678,14 +699,16 @@ fun PatchingStudioCard(
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                Text(
-                                    text = stringResource(
-                                        if (shellProtected) R.string.shell_drop_files_subtitle
-                                        else R.string.drop_files_subtitle
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                if (fileUris.isEmpty()) {
+                                    Text(
+                                        text = stringResource(
+                                            if (shellProtected) R.string.shell_drop_files_subtitle
+                                            else R.string.drop_files_subtitle
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                             if (fileUris.isNotEmpty()) {
                                 TextButton(
@@ -739,17 +762,32 @@ fun PatchingStudioCard(
                 // exactly what an uninstall would need. Say it here, where the decision is made.
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.errorContainer,
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.68f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.28f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = stringResource(R.string.shell_patch_is_one_way),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
-                    )
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Warning,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier
+                                .padding(top = 1.dp)
+                                .size(16.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.shell_patch_is_one_way),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
 
@@ -863,6 +901,7 @@ fun PatchingStudioCard(
                     fontWeight = FontWeight.Bold
                 )
             }
+            }
         }
     }
 }
@@ -957,17 +996,28 @@ private fun LibraryGateSection(
                     )
                 }
                 Spacer(Modifier.width(6.dp))
+                val chevronRotation by animateFloatAsState(
+                    targetValue = if (expanded) 180f else 0f,
+                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                    label = "studioLibsChevron"
+                )
                 Icon(
                     imageVector = Icons.Outlined.ArrowDropDown,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(20.dp)
-                        .rotate(if (expanded) 180f else 0f)
+                        .rotate(chevronRotation)
                 )
             }
 
-            AnimatedVisibility(visible = expanded) {
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                    fadeIn(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
+                exit = shrinkVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                    fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec())
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()

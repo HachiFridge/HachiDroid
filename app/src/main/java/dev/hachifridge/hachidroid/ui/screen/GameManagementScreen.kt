@@ -1,6 +1,8 @@
 package dev.hachifridge.hachidroid.ui.screen
 
 import android.content.Intent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,7 +69,10 @@ import dev.hachifridge.hachidroid.client.ShellDetection
 import dev.hachifridge.hachidroid.patcher.tracen.TracenUninstallPatcher
 import dev.hachifridge.hachidroid.ui.component.BackButton
 import dev.hachifridge.hachidroid.ui.component.BottomBarScrollSpacer
+import dev.hachifridge.hachidroid.ui.component.ConnectedGroupGap
+import dev.hachifridge.hachidroid.ui.component.ConnectedShapes
 import dev.hachifridge.hachidroid.ui.component.SimpleOkCancelDialog
+import dev.hachifridge.hachidroid.ui.component.animateCornersAsState
 import dev.hachifridge.hachidroid.ui.component.TopBar
 import dev.hachifridge.hachidroid.ui.component.rememberTopBarScrollBehavior
 import dev.hachifridge.hachidroid.ui.navigation.Navigator
@@ -141,46 +147,57 @@ fun GameManagementScreen(
     ) { innerPadding ->
         val clients by viewModel.clients.collectAsState()
 
-        Column(
+        Box(
             modifier = Modifier
+                .fillMaxWidth()
                 .padding(innerPadding)
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter
         ) {
-            ManagementSummaryTile(gameName = gameName, count = clients.size, isAstraea = isAstraea)
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 760.dp)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                ManagementSummaryTile(gameName = gameName, count = clients.size, isAstraea = isAstraea)
 
             if (clients.isEmpty()) {
                 NoClientsTile(gameName = gameName, regions = regions, isAstraea = isAstraea)
             } else {
-                clients.forEach { client ->
-                    GameClientManagementCard(
-                        client = client,
-                        engineName = engineName,
-                        isRootAvailable = isRootAvailable,
-                        onSelectTarget = {
-                            viewModel.selectTarget(client.packageName, context)
-                            safeNavigate(lifecycleOwner) {
-                                navigator.popBackStack()
+                Column(verticalArrangement = Arrangement.spacedBy(ConnectedGroupGap)) {
+                    clients.forEachIndexed { index, client ->
+                        GameClientManagementCard(
+                            client = client,
+                            engineName = engineName,
+                            isRootAvailable = isRootAvailable,
+                            shape = ConnectedShapes.Card.inColumn(index, clients.size),
+                            onSelectTarget = {
+                                viewModel.selectTarget(client.packageName, context)
+                                safeNavigate(lifecycleOwner) {
+                                    navigator.popBackStack()
+                                }
+                            },
+                            onLaunch = {
+                                val launchIntent = pm.getLaunchIntentForPackage(client.packageName)?.apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                }
+                                if (launchIntent != null) {
+                                    context.startActivity(launchIntent)
+                                }
+                            },
+                            onUninstall = {
+                                uninstallTargetPackage = client.packageName
                             }
-                        },
-                        onLaunch = {
-                            val launchIntent = pm.getLaunchIntentForPackage(client.packageName)?.apply {
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                            }
-                            if (launchIntent != null) {
-                                context.startActivity(launchIntent)
-                            }
-                        },
-                        onUninstall = {
-                            uninstallTargetPackage = client.packageName
-                        }
-                    )
+                        )
+                    }
                 }
             }
 
             BottomBarScrollSpacer()
+            }
         }
     }
 }
@@ -189,7 +206,7 @@ fun GameManagementScreen(
 @Composable
 private fun ManagementSummaryTile(gameName: String, count: Int, isAstraea: Boolean) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = ConnectedShapes.Card.single,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -242,7 +259,7 @@ private fun ManagementSummaryTile(gameName: String, count: Int, isAstraea: Boole
 @Composable
 private fun NoClientsTile(gameName: String, regions: String, isAstraea: Boolean) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = ConnectedShapes.Card.single,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
@@ -281,6 +298,7 @@ private fun GameClientManagementCard(
     client: ManagedGameClient,
     engineName: String,
     isRootAvailable: Boolean,
+    shape: RoundedCornerShape = ConnectedShapes.Card.single,
     onSelectTarget: () -> Unit,
     onLaunch: () -> Unit,
     onUninstall: () -> Unit
@@ -292,23 +310,32 @@ private fun GameClientManagementCard(
     val iconBitmap = remember(client.packageInfo) {
         try {
             client.packageInfo.applicationInfo?.loadIcon(pm)?.toBitmap()?.asImageBitmap()
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             null
         }
     }
 
+    val targetBorderColor by animateColorAsState(
+        targetValue = if (client.isCurrentTarget) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.outlineVariant,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "gameCardBorder"
+    )
+    val targetContainerColor by animateColorAsState(
+        targetValue = if (client.isCurrentTarget) MaterialTheme.colorScheme.surfaceContainerHigh
+        else MaterialTheme.colorScheme.surfaceContainerLow,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "gameCardContainer"
+    )
+
+    val animatedShape = animateCornersAsState(shape)
     Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (client.isCurrentTarget) MaterialTheme.colorScheme.surfaceContainerHigh
-            else MaterialTheme.colorScheme.surfaceContainerLow
-        ),
-        border = BorderStroke(
-            if (client.isCurrentTarget) 2.dp else 1.dp,
-            if (client.isCurrentTarget) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.outlineVariant
-        ),
-        modifier = Modifier.fillMaxWidth()
+        shape = animatedShape,
+        colors = CardDefaults.cardColors(containerColor = targetContainerColor),
+        border = BorderStroke(if (client.isCurrentTarget) 1.5.dp else 1.dp, targetBorderColor),
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())
     ) {
         Column(
             modifier = Modifier

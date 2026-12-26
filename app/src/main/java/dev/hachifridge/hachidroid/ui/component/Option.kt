@@ -1,6 +1,7 @@
 package dev.hachifridge.hachidroid.ui.component
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,10 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -29,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -86,16 +92,24 @@ fun rememberDataStoreStringState(
     }
 }
 
-/** Groups related options under an overline header in one tonal card. */
+/** Groups related options under an overline header in a connected M3E card stack. */
 @Composable
 fun OptionGroup(
     title: String,
+    connected: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column {
         SectionHeader(text = title)
-        SectionCard(contentPadding = PaddingValues(0.dp)) {
-            content()
+        if (connected) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(ConnectedGroupGap),
+                content = content
+            )
+        } else {
+            SectionCard(contentPadding = PaddingValues(0.dp)) {
+                content()
+            }
         }
     }
 }
@@ -106,28 +120,50 @@ fun OptionBase(
     desc: String,
     onClick: () -> Unit,
     showDivider: Boolean = true,
+    shape: Shape? = null,
     content: @Composable () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .clickable(onClick = onClick)
-    ) {
-        Row(
+    if (shape != null) {
+        Surface(
             modifier = Modifier
-                .padding(all = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxWidth()
+                .clickable(onClick = onClick),
+            shape = shape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
+            Row(
+                modifier = Modifier.padding(all = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                OptionTitleAndDesc(title, desc)
+                Column(modifier = Modifier.weight(1f)) {
+                    OptionTitleAndDesc(title, desc)
+                }
+                Spacer(Modifier.width(16.dp))
+                content()
             }
-            Spacer(Modifier.width(16.dp))
-            content()
         }
-        if (showDivider) {
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+    } else {
+        Column(
+            modifier = Modifier
+                .clickable(onClick = onClick)
+        ) {
+            Row(
+                modifier = Modifier
+                    .padding(all = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                ) {
+                    OptionTitleAndDesc(title, desc)
+                }
+                Spacer(Modifier.width(16.dp))
+                content()
+            }
+            if (showDivider) {
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            }
         }
     }
 }
@@ -156,12 +192,14 @@ fun BooleanOption(
     value: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
-    showDivider: Boolean = true
+    showDivider: Boolean = true,
+    shape: Shape? = null
 ) {
     OptionBase(
         title = title,
         desc = desc,
         showDivider = showDivider,
+        shape = shape,
         onClick = {
             if (enabled) {
                 onCheckedChange(!value)
@@ -185,20 +223,23 @@ fun StringOption(
     onValueChange: (String) -> Unit,
     placeholder: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions(),
-    showDivider: Boolean = true
+    showDivider: Boolean = true,
+    shape: Shape? = null
 ) {
     var openDialog by remember { mutableStateOf(false) }
     OptionBase(
         title = title,
         desc = value,
         showDivider = showDivider,
+        shape = shape,
         onClick = { openDialog = true }
     ) {}
 
-    var tmpValue by remember { mutableStateOf(value) }
+    val textState = rememberTextFieldState(value)
     LaunchedEffect(openDialog) {
-        // Reset value every time dialog is reopened
-        tmpValue = value
+        if (openDialog) {
+            textState.setTextAndPlaceCursorAtEnd(value)
+        }
     }
 
     if (openDialog) {
@@ -207,13 +248,12 @@ fun StringOption(
             onClose = { ok ->
                 openDialog = false
                 if (ok) {
-                    onValueChange(tmpValue)
+                    onValueChange(textState.text.toString())
                 }
             }
         ) {
             TextField(
-                value = tmpValue,
-                onValueChange = { tmpValue = it },
+                state = textState,
                 placeholder = {
                     if (placeholder != null)
                         Text(placeholder)

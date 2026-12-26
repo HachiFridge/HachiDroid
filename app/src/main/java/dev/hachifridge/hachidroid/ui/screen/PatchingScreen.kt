@@ -7,15 +7,25 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,6 +42,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,6 +57,8 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -81,6 +94,8 @@ import dev.hachifridge.hachidroid.R
 import dev.hachifridge.hachidroid.core.GameChecker
 import dev.hachifridge.hachidroid.patcher.LegacyInstaller
 import dev.hachifridge.hachidroid.ui.component.BackButton
+import dev.hachifridge.hachidroid.ui.component.ConnectedGroupGap
+import dev.hachifridge.hachidroid.ui.component.ConnectedShapes
 import dev.hachifridge.hachidroid.ui.component.PatchLogViewer
 import dev.hachifridge.hachidroid.ui.component.SectionCard
 import dev.hachifridge.hachidroid.ui.component.SimpleOkCancelDialog
@@ -289,43 +304,62 @@ fun PatchingScreen(
                 .padding(innerPadding)
                 .fillMaxWidth()
         ) {
-            Column(
+            Box(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.TopCenter
             ) {
-                RunSummaryCard(
-                    runState = runState,
-                    progress = viewModel.progress,
-                    title = if (runState == RunState.Working) patchingStr else outcomeTitle,
-                    detail = summaryDetail,
-                    step = if (runState == RunState.Failed && !cancelled) {
-                        viewModel.failedTask
-                            ?.takeIf { it.isNotBlank() }
-                            ?.let { stringResource(R.string.patch_failed_step, it) }
-                    } else {
-                        null
-                    },
-                    timing = timingText
-                )
-
-                if (viewModel.stages.isNotEmpty()) {
-                    StageTimelineCard(
-                        stages = viewModel.stages,
-                        liveTask = if (runState == RunState.Working) viewModel.currentTask else null,
-                        // A cancelled run ends where it was stopped, not on an error.
-                        failed = runState == RunState.Failed && !cancelled
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(ConnectedGroupGap)
+                ) {
+                    RunSummaryCard(
+                        runState = runState,
+                        progress = viewModel.progress,
+                        title = if (runState == RunState.Working) patchingStr else outcomeTitle,
+                        detail = summaryDetail,
+                        step = if (runState == RunState.Failed && !cancelled) {
+                            viewModel.failedTask
+                                ?.takeIf { it.isNotBlank() }
+                                ?.let { stringResource(R.string.patch_failed_step, it) }
+                        } else {
+                            null
+                        },
+                        timing = timingText,
+                        hasBelow = viewModel.stages.isNotEmpty() || (runState == RunState.Failed && viewModel.log.isNotEmpty())
                     )
-                }
 
-                if (runState == RunState.Failed && viewModel.log.isNotEmpty()) {
-                    RunLogCard(log = viewModel.log)
+                    if (viewModel.stages.isNotEmpty()) {
+                        StageTimelineCard(
+                            stages = viewModel.stages,
+                            liveTask = if (runState == RunState.Working) viewModel.currentTask else null,
+                            // A cancelled run ends where it was stopped, not on an error.
+                            failed = runState == RunState.Failed && !cancelled,
+                            hasBelow = runState == RunState.Failed && viewModel.log.isNotEmpty()
+                        )
+                    }
+
+                    if (runState == RunState.Failed && viewModel.log.isNotEmpty()) {
+                        RunLogCard(log = viewModel.log)
+                    }
                 }
             }
 
-            Column(modifier = Modifier.bottomControlsPadding()) {
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth()
+                        .bottomControlsPadding()
+                ) {
                 // Available whatever the verdict: the log is how a successful run gets audited
                 // and how a failed one gets reported.
                 if (viewModel.completed) {
@@ -431,6 +465,7 @@ fun PatchingScreen(
                         )
                     }
                 }
+                }
             }
         }
     }
@@ -447,10 +482,14 @@ private fun RunSummaryCard(
     title: String,
     detail: String,
     step: String?,
-    timing: String?
+    timing: String?,
+    hasBelow: Boolean = false
 ) {
     val failed = runState == RunState.Failed
-    SectionCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    SectionCard(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = if (hasBelow) ConnectedShapes.Card.top else ConnectedShapes.Card.single
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ProgressRing(runState = runState, progress = progress, modifier = Modifier.size(104.dp))
             Spacer(Modifier.width(20.dp))
@@ -506,6 +545,7 @@ private fun RunSummaryCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ProgressRing(
     runState: RunState,
@@ -513,58 +553,58 @@ private fun ProgressRing(
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
-    val arcColor = when (runState) {
+    val targetArcColor = when (runState) {
         RunState.Failed -> scheme.error
         else -> scheme.primary
     }
-    val strokeWidth = 10.dp
+    val arcColor by animateColorAsState(
+        targetValue = targetArcColor,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "arcColor"
+    )
+    val strokeWidth = 8.dp
     val strokePx = with(LocalDensity.current) { strokeWidth.toPx() }
-
     val indeterminate = runState == RunState.Working && progress < 0f
-    // Only spin while indeterminate, so no animation clock runs for the whole patch.
-    val rotation: Float
-    if (indeterminate) {
-        val spin = rememberInfiniteTransition(label = "ring")
-        rotation = spin.animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Restart),
-            label = "rotation"
-        ).value
-    } else {
-        rotation = 0f
-    }
     val filled by animateFloatAsState(
         targetValue = if (progress < 0f) 0f else progress.coerceIn(0f, 1f),
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow),
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "filled"
     )
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val inset = strokePx / 2f
-            val arcSize = Size(size.width - strokePx, size.height - strokePx)
-            val topLeft = Offset(inset, inset)
-            drawArc(
-                color = scheme.outlineVariant.copy(alpha = 0.45f),
-                startAngle = 0f,
-                sweepAngle = 360f,
-                useCenter = false,
-                topLeft = topLeft,
-                size = arcSize,
-                style = Stroke(width = strokePx, cap = StrokeCap.Round)
-            )
+        if (runState == RunState.Working) {
             if (indeterminate) {
-                drawArc(
+                CircularWavyProgressIndicator(
+                    modifier = Modifier.fillMaxSize(),
                     color = arcColor,
-                    startAngle = rotation - 90f,
-                    sweepAngle = 90f,
+                    trackColor = scheme.outlineVariant.copy(alpha = 0.45f),
+                    stroke = Stroke(width = strokePx, cap = StrokeCap.Round),
+                    trackStroke = Stroke(width = strokePx, cap = StrokeCap.Round)
+                )
+            } else {
+                CircularWavyProgressIndicator(
+                    progress = { filled },
+                    modifier = Modifier.fillMaxSize(),
+                    color = arcColor,
+                    trackColor = scheme.outlineVariant.copy(alpha = 0.45f),
+                    stroke = Stroke(width = strokePx, cap = StrokeCap.Round),
+                    trackStroke = Stroke(width = strokePx, cap = StrokeCap.Round)
+                )
+            }
+        } else {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val inset = strokePx / 2f
+                val arcSize = Size(size.width - strokePx, size.height - strokePx)
+                val topLeft = Offset(inset, inset)
+                drawArc(
+                    color = scheme.outlineVariant.copy(alpha = 0.45f),
+                    startAngle = 0f,
+                    sweepAngle = 360f,
                     useCenter = false,
                     topLeft = topLeft,
                     size = arcSize,
                     style = Stroke(width = strokePx, cap = StrokeCap.Round)
                 )
-            } else {
                 drawArc(
                     color = arcColor,
                     startAngle = -90f,
@@ -577,25 +617,47 @@ private fun ProgressRing(
             }
         }
 
-        when {
-            runState == RunState.Completed -> Icon(
-                imageVector = Icons.Filled.Check,
-                contentDescription = null,
-                tint = scheme.primary,
-                modifier = Modifier.size(40.dp)
-            )
-            runState == RunState.Failed -> Icon(
-                imageVector = Icons.Outlined.Close,
-                contentDescription = null,
-                tint = scheme.error,
-                modifier = Modifier.size(36.dp)
-            )
-            indeterminate -> Unit
-            else -> Text(
-                text = "${(progress.coerceIn(0f, 1f) * 100).toInt()}%",
-                style = MaterialTheme.typography.headlineSmall,
-                color = scheme.onSurface
-            )
+        val centerKey = when {
+            runState == RunState.Completed -> "done"
+            runState == RunState.Failed -> "failed"
+            indeterminate -> "indeterminate"
+            else -> "percent"
+        }
+        val centerEffects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+        val centerSpatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+        AnimatedContent(
+            targetState = centerKey,
+            transitionSpec = {
+                (fadeIn(centerEffects) + scaleIn(
+                    initialScale = 0.8f,
+                    animationSpec = centerSpatial
+                )) togetherWith (fadeOut(centerEffects) + scaleOut(
+                    targetScale = 0.8f,
+                    animationSpec = centerSpatial
+                ))
+            },
+            label = "ringCenter"
+        ) { state ->
+            when (state) {
+                "done" -> Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = arcColor,
+                    modifier = Modifier.size(40.dp)
+                )
+                "failed" -> Icon(
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = null,
+                    tint = arcColor,
+                    modifier = Modifier.size(36.dp)
+                )
+                "indeterminate" -> Unit
+                else -> Text(
+                    text = "${(progress.coerceIn(0f, 1f) * 100).toInt()}%",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = scheme.onSurface
+                )
+            }
         }
     }
 }
@@ -608,7 +670,8 @@ private fun ProgressRing(
 private fun StageTimelineCard(
     stages: List<PatchStage>,
     liveTask: String?,
-    failed: Boolean
+    failed: Boolean,
+    hasBelow: Boolean = false
 ) {
     // Stages finish out of pipeline order (the second APK's extract lands after the
     // first APK's sign), so sort by pipeline position; the sort is stable, which keeps
@@ -625,6 +688,7 @@ private fun StageTimelineCard(
 
     SectionCard(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = if (hasBelow) ConnectedShapes.Card.middle else ConnectedShapes.Card.bottom,
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
     ) {
         rows.forEachIndexed { index, stage ->
@@ -651,7 +715,13 @@ private fun StageTimelineCard(
                 expanded = expanded,
                 onToggle = { expandedLabel = if (expanded) null else stage.label }
             )
-            if (expanded) {
+            val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+            val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(animationSpec = spatialSpec) + fadeIn(animationSpec = effectsSpec),
+                exit = shrinkVertically(animationSpec = spatialSpec) + fadeOut(animationSpec = effectsSpec)
+            ) {
                 StageBreakdown(stage.entries)
             }
         }
@@ -764,12 +834,19 @@ private fun StageRow(
             )
         }
         if (expandable) {
+            val chevronRotation by animateFloatAsState(
+                targetValue = if (expanded) 180f else 0f,
+                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                label = "stageChevron"
+            )
             Spacer(Modifier.width(8.dp))
             Icon(
-                imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                imageVector = Icons.Outlined.ExpandMore,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier
+                    .size(18.dp)
+                    .rotate(chevronRotation)
             )
         }
     }
@@ -856,9 +933,15 @@ private fun RunLogCard(log: List<String>) {
     val copiedText = stringResource(R.string.patch_log_copied)
     // Recomputed on each pass while expanded: the log grows while the screen is open.
     val logText = log.joinToString("\n")
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "logChevron"
+    )
 
     SectionCard(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = ConnectedShapes.Card.bottom,
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp)
     ) {
         Row(
@@ -875,55 +958,64 @@ private fun RunLogCard(log: List<String>) {
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                imageVector = Icons.Outlined.ExpandMore,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.rotate(chevronRotation)
             )
         }
 
-        if (expanded) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 260.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    .verticalScroll(rememberScrollState())
-                    .padding(12.dp)
-            ) {
-                Text(
-                    text = logText,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                TextButton(
-                    onClick = {
-                        context.getSystemService(ClipboardManager::class.java)
-                            ?.setPrimaryClip(
-                                ClipData.newPlainText(appName, logText)
-                            )
-                        Toast.makeText(
-                            context,
-                            copiedText,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                fadeIn(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
+            exit = shrinkVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec())
+        ) {
+            Column {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 260.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.ContentCopy,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
+                    Text(
+                        text = logText,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.patch_log_copy))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(
+                        onClick = {
+                            context.getSystemService(ClipboardManager::class.java)
+                                ?.setPrimaryClip(
+                                    ClipData.newPlainText(appName, logText)
+                                )
+                            Toast.makeText(
+                                context,
+                                copiedText,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.ContentCopy,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.patch_log_copy))
+                    }
                 }
             }
         }
@@ -939,6 +1031,7 @@ private fun stageOrder(label: String): Int = when (label) {
     "copy input" -> 1
     "extract" -> 2
     "patch libraries" -> 3
+    "patch manifest" -> 3
     "patch extensions" -> 4
     "index apk entries" -> 5
     "rebuild apk" -> 6

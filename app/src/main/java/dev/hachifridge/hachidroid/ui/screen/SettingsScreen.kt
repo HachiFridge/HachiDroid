@@ -4,13 +4,17 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -20,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.hachifridge.hachidroid.R
 import dev.hachifridge.hachidroid.ui.component.BooleanOption
 import dev.hachifridge.hachidroid.ui.component.BottomBarScrollSpacer
+import dev.hachifridge.hachidroid.ui.component.ConnectedShapes
 import dev.hachifridge.hachidroid.ui.component.OptionBase
 import dev.hachifridge.hachidroid.ui.component.OptionGroup
 import dev.hachifridge.hachidroid.ui.component.StringOption
@@ -70,32 +75,42 @@ fun SettingsScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
+                .fillMaxWidth()
                 .padding(innerPadding)
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+                .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter
         ) {
-            if (!viewModel.configRead) return@Column
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 760.dp)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                if (!viewModel.configRead) return@Column
 
-            OptionGroup(stringResource(R.string.settings_group_appearance)) {
+            OptionGroup(stringResource(R.string.settings_group_appearance), connected = true) {
                 BooleanOption(
                     title = stringResource(R.string.follow_wallpaper_colors),
                     desc = stringResource(R.string.follow_wallpaper_colors_desc),
                     value = viewModel.dynamicColor,
                     onCheckedChange = { viewModel.updateDynamicColor(context, it) },
-                    showDivider = false
+                    showDivider = false,
+                    shape = ConnectedShapes.Card.single
                 )
             }
 
-            OptionGroup(stringResource(R.string.settings_group_updates)) {
+            OptionGroup(stringResource(R.string.settings_group_updates), connected = true) {
                 BooleanOption(
                     title = stringResource(R.string.check_for_updates),
                     desc = stringResource(R.string.check_for_updates_desc),
                     value = viewModel.checkForUpdates,
-                    onCheckedChange = { viewModel.updateCheckForUpdates(context, it) }
+                    onCheckedChange = { viewModel.updateCheckForUpdates(context, it) },
+                    showDivider = false,
+                    shape = ConnectedShapes.Card.top
                 )
                 // One repo field for the one mod source; which runtime it feeds follows the
                 // active client, not a second setting.
@@ -107,36 +122,44 @@ fun SettingsScreen(
                     value = viewModel.modRepo,
                     placeholder = "owner/repo",
                     onValueChange = { viewModel.updateModRepo(context, it) },
-                    showDivider = false
+                    showDivider = false,
+                    shape = ConnectedShapes.Card.bottom
                 )
             }
 
-            OptionGroup(stringResource(R.string.settings_group_patching)) {
+            OptionGroup(stringResource(R.string.settings_group_patching), connected = true) {
                 BooleanOption(
                     title = stringResource(R.string.merge_apks),
                     desc = stringResource(R.string.merge_apks_desc),
                     value = viewModel.mergeApks,
-                    onCheckedChange = { viewModel.updateMergeApks(context, it) }
+                    onCheckedChange = { viewModel.updateMergeApks(context, it) },
+                    showDivider = false,
+                    shape = ConnectedShapes.Card.top
                 )
                 BooleanOption(
                     title = stringResource(R.string.export_internal_data_provider),
                     desc = stringResource(R.string.export_internal_data_provider_desc),
                     value = viewModel.exportInternalDataProvider,
-                    onCheckedChange = { viewModel.updateExportInternalDataProvider(context, it) }
+                    onCheckedChange = { viewModel.updateExportInternalDataProvider(context, it) },
+                    showDivider = false,
+                    shape = ConnectedShapes.Card.middle
                 )
                 BooleanOption(
                     title = stringResource(R.string.use_internal_files_dir),
                     desc = stringResource(R.string.use_internal_files_dir_desc),
                     value = viewModel.useInternalFilesDir,
                     onCheckedChange = { viewModel.updateUseInternalFilesDir(context, it) },
-                    showDivider = false
+                    showDivider = false,
+                    shape = ConnectedShapes.Card.bottom
                 )
             }
 
-            OptionGroup(stringResource(R.string.settings_group_signing)) {
+            OptionGroup(stringResource(R.string.settings_group_signing), connected = true) {
                 OptionBase(
                     title = stringResource(R.string.export_signing_key),
                     desc = stringResource(R.string.export_signing_key_desc),
+                    showDivider = false,
+                    shape = ConnectedShapes.Card.top,
                     onClick = {
                         if (context.ksFile.exists()) {
                             exportKsLauncher.launch("HachiDroid-Key.bks")
@@ -152,6 +175,7 @@ fun SettingsScreen(
                     title = stringResource(R.string.import_signing_key),
                     desc = stringResource(R.string.import_signing_key_desc),
                     showDivider = false,
+                    shape = ConnectedShapes.Card.bottom,
                     onClick = {
                         importKsLauncher.launch(arrayOf("*/*"))
                     }
@@ -159,6 +183,7 @@ fun SettingsScreen(
             }
 
             BottomBarScrollSpacer()
+            }
         }
     }
 }

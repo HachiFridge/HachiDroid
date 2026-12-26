@@ -2,6 +2,7 @@ package dev.hachifridge.hachidroid.ui.component
 
 import android.content.Intent
 import android.content.pm.PackageInfo
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -56,7 +57,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import dev.hachifridge.hachidroid.BuildConfig
 import dev.hachifridge.hachidroid.R
 import dev.hachifridge.hachidroid.core.GameChecker
 import dev.hachifridge.hachidroid.client.Client
@@ -119,61 +119,42 @@ fun GameHeroCard(
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+        shape = ConnectedShapes.Card.top,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
-        ) {
-            // Header: Logo + App Name + Version & System Capability Chips
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_launcher_foreground),
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp)
-                )
-                Spacer(Modifier.width(10.dp))
-                Column {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "v${BuildConfig.VERSION_NAME}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Spacer(Modifier.weight(1f))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (hasMultipleProfiles) {
-                        ProfileSelectorChip(
-                            profile = profile,
-                            installedProfiles = installedProfiles,
-                            onProfileChange = onProfileChange
-                        )
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Header band aligned with Patch Studio's CardHeader below
+            CardHeader(
+                title = stringResource(R.string.target_client),
+                bandAlpha = 0.05f,
+                trailing = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (hasMultipleProfiles) {
+                            ProfileSelectorChip(
+                                profile = profile,
+                                installedProfiles = installedProfiles,
+                                onProfileChange = onProfileChange
+                            )
+                        }
+                        ClientSelectorChip(client = client, onClientChange = onClientChange)
                     }
-                    // Mode switches the whole dashboard identity, so it belongs in the card header.
-                    ClientSelectorChip(client = client, onClientChange = onClientChange)
                 }
-            }
+            )
 
-            Spacer(Modifier.height(16.dp))
-
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
             // Game Hero Canvas: Displays the target client, game icon, and real-time status
             Surface(
                 modifier = Modifier
@@ -183,14 +164,14 @@ fun GameHeroCard(
                             navigator.navigate(Destination.GameManagement)
                         }
                     },
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (appIcon != null) {
@@ -322,7 +303,7 @@ fun GameHeroCard(
 
             // Quick launch and uninstall actions if the game is installed
             if (packageInfo != null) {
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -388,12 +369,12 @@ fun GameHeroCard(
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
 
             // Capability Pill indicators (Root, Shizuku, 16KB)
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 HeroStatusBadge(
@@ -427,6 +408,7 @@ fun GameHeroCard(
                     activeColor = successColor,
                     inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
             }
         }
     }
@@ -568,7 +550,7 @@ private fun HeroStatusBadge(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             Box(
                 modifier = Modifier

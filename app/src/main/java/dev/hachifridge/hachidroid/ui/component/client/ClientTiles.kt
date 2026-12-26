@@ -4,6 +4,15 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,10 +42,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,6 +67,8 @@ import dev.hachifridge.hachidroid.R
 import dev.hachifridge.hachidroid.client.Client
 import dev.hachifridge.hachidroid.client.LibrarySet
 import dev.hachifridge.hachidroid.client.tracen.TracenLibrarySafeguard
+import dev.hachifridge.hachidroid.ui.component.ConnectedGroupGap
+import dev.hachifridge.hachidroid.ui.component.ConnectedShapes
 import dev.hachifridge.hachidroid.ui.screen.HomeViewModel
 
 /**
@@ -78,8 +90,9 @@ fun ClientTilesRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+            .height(IntrinsicSize.Max)
+            .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+        horizontalArrangement = Arrangement.spacedBy(ConnectedGroupGap)
     ) {
         ClientModSourceCard(
             viewModel = viewModel,
@@ -135,18 +148,25 @@ private fun BentoHeader(
 /** The "Local" / "0 active" pill, defined once so both tiles cannot drift apart. */
 @Composable
 private fun BentoBadge(text: String) {
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     Surface(
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-        )
+        AnimatedContent(
+            targetState = text,
+            transitionSpec = { fadeIn(effectsSpec) togetherWith fadeOut(effectsSpec) },
+            label = "bentoBadgeText"
+        ) { label ->
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+            )
+        }
     }
 }
 
@@ -205,7 +225,7 @@ fun ClientPluginsCard(
     val activeCount = plugins.count { it.enabled }
 
     if (showSheet) {
-        val sheetState = rememberModalBottomSheetState()
+        val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
         ModalBottomSheet(
             onDismissRequest = { showSheet = false },
             sheetState = sheetState,
@@ -304,7 +324,12 @@ fun ClientPluginsCard(
 
     Card(
         modifier = modifier.clickable { showSheet = true },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(
+            topStart = 5.dp,
+            topEnd = 5.dp,
+            bottomStart = 5.dp,
+            bottomEnd = 22.dp
+        ),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         ),
@@ -400,7 +425,7 @@ fun ClientModSourceCard(
     }
 
     if (showSheet) {
-        val sheetState = rememberModalBottomSheetState()
+        val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
         ModalBottomSheet(
             onDismissRequest = { showSheet = false },
             sheetState = sheetState,
@@ -424,16 +449,23 @@ fun ClientModSourceCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                // Option 1: GitHub releases
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (modSource == "github") MaterialTheme.colorScheme.primaryContainer
+                // Option 1: GitHub releases (Morphe Accent Border style)
+                val githubBg by animateColorAsState(
+                    targetValue = if (modSource == "github") MaterialTheme.colorScheme.surfaceContainerLowest
                     else MaterialTheme.colorScheme.surfaceContainerHighest,
-                    border = BorderStroke(
-                        1.dp,
-                        if (modSource == "github") MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outlineVariant
-                    ),
+                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                    label = "modGithubBg"
+                )
+                val githubBorder by animateColorAsState(
+                    targetValue = if (modSource == "github") MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outlineVariant,
+                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                    label = "modGithubBorder"
+                )
+                Surface(
+                    shape = ConnectedShapes.Card.top,
+                    color = githubBg,
+                    border = BorderStroke(if (modSource == "github") 1.5.dp else 1.dp, githubBorder),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { viewModel.setModSource(context, "github") }
@@ -467,37 +499,52 @@ fun ClientModSourceCard(
                             }
                         }
 
-                        if (modSource == "github") {
-                            Spacer(Modifier.height(12.dp))
-                            ModLibraryButton(
-                                cached = modReady,
-                                busy = viewModel.fetchingMod,
-                                onClick = { viewModel.fetchMod(context) }
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = if (modReady) {
-                                    stringResource(R.string.mod_library_ready, source.libraryName)
-                                } else {
-                                    stringResource(R.string.mod_library_missing)
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                        AnimatedVisibility(
+                            visible = modSource == "github",
+                            enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                            exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+                        ) {
+                            Column {
+                                Spacer(Modifier.height(12.dp))
+                                ModLibraryButton(
+                                    cached = modReady,
+                                    busy = viewModel.fetchingMod,
+                                    onClick = { viewModel.fetchMod(context) }
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = if (modReady) {
+                                        stringResource(R.string.mod_library_ready, source.libraryName)
+                                    } else {
+                                        stringResource(R.string.mod_library_missing)
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                         }
                     }
                 }
 
-                // Option 2: a local .so
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (modSource == "local") MaterialTheme.colorScheme.primaryContainer
+                // Option 2: a local .so (Morphe Accent Border style)
+                val localBg by animateColorAsState(
+                    targetValue = if (modSource == "local") MaterialTheme.colorScheme.surfaceContainerLowest
                     else MaterialTheme.colorScheme.surfaceContainerHighest,
-                    border = BorderStroke(
-                        1.dp,
-                        if (modSource == "local") MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outlineVariant
-                    ),
+                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                    label = "modLocalBg"
+                )
+                val localBorder by animateColorAsState(
+                    targetValue = if (modSource == "local") MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outlineVariant,
+                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                    label = "modLocalBorder"
+                )
+                Surface(
+                    shape = ConnectedShapes.Card.bottom,
+                    color = localBg,
+                    border = BorderStroke(if (modSource == "local") 1.5.dp else 1.dp, localBorder),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { viewModel.setModSource(context, "local") }
@@ -529,20 +576,28 @@ fun ClientModSourceCard(
                             }
                         }
 
-                        if (modSource == "local") {
-                            Spacer(Modifier.height(12.dp))
-                            FilledTonalButton(
-                                onClick = { modSoLauncher.launch(arrayOf("*/*")) },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_file_open),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(stringResource(R.string.tap_to_select_mod_lib))
+                        AnimatedVisibility(
+                            visible = modSource == "local",
+                            enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                            exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+                        ) {
+                            Column {
+                                Spacer(Modifier.height(12.dp))
+                                FilledTonalButton(
+                                    onClick = { modSoLauncher.launch(arrayOf("*/*")) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_file_open),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.tap_to_select_mod_lib))
+                                }
                             }
                         }
                     }
@@ -553,7 +608,12 @@ fun ClientModSourceCard(
 
     Card(
         modifier = modifier.clickable { showSheet = true },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(
+            topStart = 5.dp,
+            topEnd = 5.dp,
+            bottomStart = 22.dp,
+            bottomEnd = 5.dp
+        ),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         ),
