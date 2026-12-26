@@ -31,16 +31,16 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v6
 
-    - name: Ensure Android 17 (API 37) SDK platform
+    - name: Ensure Android 17 (API 37.2) SDK platform
       run: |
         SDKM="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
         [ -x "$SDKM" ] || SDKM=sdkmanager
-        yes | "$SDKM" "platforms;android-37.0" || true
+        yes | "$SDKM" "platforms;android-37.2" || true
         yes | "$SDKM" "build-tools;37.0.0" || true
 
     # The restore bridge (app/src/main/rust/senbei-jni) needs an NDK to link
-    # arm64-v8a. Prefer whatever the image ships, otherwise fetch one; either
-    # way expose it as ANDROID_NDK_ROOT so the buildSenbeiJni task finds it.
+    # arm64-v8a and x86_64. Prefer whatever the image ships, otherwise fetch one;
+    # either way expose it as ANDROID_NDK_ROOT so the buildSenbeiJni tasks find it.
     - name: Locate Android NDK
       run: |
         set -euo pipefail
@@ -56,22 +56,22 @@ jobs:
         echo "ANDROID_NDK_ROOT=$NDK_DIR" >> "$GITHUB_ENV"
 
     # Official rustup installer only — no third-party action holds the toolchain.
-    - name: Set up Rust (aarch64-linux-android)
+    - name: Set up Rust (aarch64-linux-android, x86_64-linux-android)
       run: |
         set -euo pipefail
         if command -v rustup >/dev/null 2>&1; then
-          rustup toolchain install stable --profile minimal --target aarch64-linux-android
+          rustup toolchain install stable --profile minimal --target aarch64-linux-android --target x86_64-linux-android
           rustup default stable
         else
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-            | sh -s -- -y --profile minimal --default-toolchain stable --target aarch64-linux-android
+            | sh -s -- -y --profile minimal --default-toolchain stable --target aarch64-linux-android --target x86_64-linux-android
         fi
         echo "${CARGO_HOME:-$HOME/.cargo}/bin" >> "$GITHUB_PATH"
         "${CARGO_HOME:-$HOME/.cargo}/bin/rustc" --version
         "${CARGO_HOME:-$HOME/.cargo}/bin/cargo" --version
 
     - name: Cache Rust dependencies
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           ~/.cargo/registry
@@ -104,12 +104,14 @@ jobs:
       # ships without it would drop on-device restore for everyone.
       run: |
         set -euo pipefail
-        SO=app/build/generated/senbeiJniLibs/arm64-v8a/libsenbei_jni.so
-        [ -f "$SO" ] || { echo "::error::libsenbei_jni.so was not built"; exit 1; }
-        for apk in app/build/outputs/apk/release/*.apk; do
-          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libsenbei_jni.so' \
-            || { echo "::error::$(basename "$apk") is missing libsenbei_jni.so"; exit 1; }
-          echo "$(basename "$apk"): native bridge present"
+        for abi in arm64-v8a x86_64; do
+          SO="app/build/generated/senbeiJniLibs/${abi}/libsenbei_jni.so"
+          [ -f "$SO" ] || { echo "::error::${abi}/libsenbei_jni.so was not built"; exit 1; }
+          for apk in app/build/outputs/apk/release/*.apk; do
+            unzip -l "$apk" | grep -q "lib/${abi}/libsenbei_jni.so" \
+              || { echo "::error::$(basename "$apk") is missing lib/${abi}/libsenbei_jni.so"; exit 1; }
+            echo "$(basename "$apk"): ${abi} native bridge present"
+          done
         done
 
     - name: Generate release checksums
