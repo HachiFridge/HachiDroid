@@ -1,0 +1,11 @@
+{
+  "uniqueId": "rs.crates:serde",
+  "developers": [
+    { "name": "Erick Tryzelaar, David Tolnay" }
+  ],
+  "artifactVersion": "1",
+  "description": "Generic serialization/deserialization framework for Rust (serde, serde_json; used by senbei-jni).",
+  "name": "serde & serde_json (Rust crates)",
+  "website": "https://serde.rs",
+  "licenses": ["Apache-2.0", "MIT"]
+}

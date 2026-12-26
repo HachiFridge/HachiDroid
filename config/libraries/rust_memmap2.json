@@ -1,0 +1,11 @@
+{
+  "uniqueId": "rs.crates:memmap2",
+  "developers": [
+    { "name": "memmap2 contributors" }
+  ],
+  "artifactVersion": "0.9",
+  "description": "Cross-platform Rust API for memory-mapped file IO (used by senbei-jni).",
+  "name": "memmap2 (Rust crate)",
+  "website": "https://github.com/RazrFalcon/memmap2-rs",
+  "licenses": ["Apache-2.0", "MIT"]
+}

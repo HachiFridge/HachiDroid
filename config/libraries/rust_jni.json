@@ -1,0 +1,11 @@
+{
+  "uniqueId": "rs.crates:jni",
+  "developers": [
+    { "name": "jni-rs contributors" }
+  ],
+  "artifactVersion": "0.21",
+  "description": "Rust bindings to the Java Native Interface (used by senbei-jni).",
+  "name": "jni (Rust crate)",
+  "website": "https://github.com/jni-rs/jni-rs",
+  "licenses": ["Apache-2.0", "MIT"]
+}

@@ -1,0 +1,11 @@
+{
+  "uniqueId": "dev.hachifridge:senbei",
+  "developers": [
+    { "name": "Tenshou170" }
+  ],
+  "artifactVersion": "0.1.0",
+  "description": "Static library restoration engine used via the bundled senbei-jni Rust bridge.",
+  "name": "Senbei (senbei-engine, senbei-io, senbei-jni)",
+  "website": "https://github.com/Tenshou170/Senbei",
+  "licenses": ["AGPL-3.0-only"]
+}
