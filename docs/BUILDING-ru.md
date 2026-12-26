@@ -75,7 +75,7 @@ export SIGNING_KEY_PASSWORD="your_key_password"
 
 ### Нативный мост (необязательно)
 
-Восстановление библиотек на устройстве для Astraea и UM:PD Global находится в `app/src/main/rust/senbei-jni`; задача Gradle `buildSenbeiJni` собирает его через Cargo в `lib/arm64-v8a/libsenbei_jni.so`.
+Восстановление библиотек на устройстве для Astraea и UM:PD Global находится в `app/src/main/rust/senbei-jni`; задача Gradle `buildSenbeiJni` собирает его через Cargo в `lib/arm64-v8a/libsenbei_jni.so` и `lib/x86_64/libsenbei_jni.so`.
 
 ```bash
 rustup target add aarch64-linux-android
@@ -102,7 +102,7 @@ Gradle ищет NDK в `ndk.dir` из `local.properties`, затем в `ANDROID
 
 - **Ресурс Extensions (`extensions.dex`)**: Компонент DocumentsProvider из `src/main/extensions` автоматически компилируется и упаковывается в dex на этапе сборки перед сборкой assets, помещаясь в `app/src/main/assets/extensions.dex`.
 - **Лицензии открытого ПО**: Плагин `aboutlibraries` генерирует определения лицензий зависимостей в `raw/aboutlibraries.json` во время сборки.
-- **Нативный мост (`libsenbei_jni.so`)**: задача `buildSenbeiJni` собирает crate `app/src/main/rust/senbei-jni`, кладёт результат в `app/build/generated/senbeiJniLibs` и упаковывает как JNI-библиотеку arm64-v8a. Он линкует [Senbei](https://github.com/Tenshou170/Senbei) (AGPL-3.0-only) — см. [NOTICE](../NOTICE).
+- **Нативный мост (`libsenbei_jni.so`)**: задача `buildSenbeiJni` собирает crate `app/src/main/rust/senbei-jni`, кладёт результат в `app/build/generated/senbeiJniLibs` и упаковывает как JNI-библиотеки `arm64-v8a` и `x86_64`. Он линкует [Senbei](https://github.com/Tenshou170/Senbei) (AGPL-3.0-only) — см. [NOTICE](../NOTICE).
 
 ---
 
@@ -118,7 +118,7 @@ Gradle ищет NDK в `ndk.dir` из `local.properties`, затем в `ANDROID
 | **Compose BOM** | 2026.09.00 | Основа интерфейса Material 3 и Compose |
 | **Gradle** | 9.8.1 | Дистрибутив обертки (wrapper) |
 | **AGP** | 9.4.1 | Android Gradle Plugin |
-| **Нативный мост** | Rust + NDK (необязательно) | `libsenbei_jni.so`, только arm64-v8a |
+| **Нативный мост** | Rust + NDK (необязательно) | `libsenbei_jni.so`, `arm64-v8a` и `x86_64` |
 
 ---
 

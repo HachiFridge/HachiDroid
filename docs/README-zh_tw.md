@@ -46,7 +46,7 @@ HachiDroid 是一款開源 Android 應用程式，用於向行動遊戲客戶端
 - **UmaPatcher-Edge 移轉**：一鍵自動從舊版 UmaPatcher-Edge 匯入簽章金鑰庫、外掛程式與偏好設定。
 - **遊戲模式**：Tracen（UM:PD · Hachimi）與 Astraea（PC:RD 日服 · DaringTact），各自擁有獨立配色與儀表板。
 - **裝置內程式庫解開（Astraea 與 UM:PD 國際服）**：
-  - 透過內建的 [Senbei](https://github.com/Tenshou170/Senbei) 引擎，直接從遊戲的 arm64 分割檔解開受保護的 `libil2cpp.so` 與 `libnative.so`，無需電腦工具，也無需重新上傳任何檔案（僅支援 arm64 裝置）。
+  - 透過內建的 [Senbei](https://github.com/Tenshou170/Senbei) 引擎，直接從遊戲的 arm64 分割檔解開受保護的 `libil2cpp.so` 與 `libnative.so`，無需電腦工具，也無需重新上傳任何檔案（支援 `arm64-v8a` 與 `x86_64` 裝置／模擬器）。
   - 同樣支援從分割檔或 XAPK 中還原 UM:PD 國際服加密的 `libil2cpp.so` 與被混淆的 `global-metadata.dat`。
 - **單向修補警告**：Astraea 模式會明確說明，已修補的 PC:RD 無法還原為原版；若要遊玩原版，需從 Play 商店重新安裝。
 
@@ -79,7 +79,7 @@ HachiDroid 是一款開源 Android 應用程式，用於向行動遊戲客戶端
 | :--- | :--- | :--- |
 | **Android 系統** | Android 7.0 (API Level 24) 以上 | 針對 Android 17 (API Level 37) 建置與測試 |
 | **目標應用程式** | 支援的 UM:PD 客戶端 | 日服、繁中服、韓服或國際服 |
-| **Astraea 目標** | PC:RD（日服） | arm64-v8a 分割檔；裝置內還原需 arm64 裝置 |
+| **Astraea 目標** | PC:RD（日服） | arm64-v8a 分割檔；裝置內還原支援 `arm64-v8a` 與 `x86_64` |
 | **Root (選用)** | Magisk / KernelSU / APatch | 僅在 Direct Install 模式下需要 |
 | **Shizuku (選用)** | Shizuku v13 以上 | 用於免 Root 安裝分割 APK / XAPK |
 

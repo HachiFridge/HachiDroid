@@ -46,7 +46,7 @@ Ang HachiDroid ay isang open-source na Android application na nag-i-inject at na
 - **Paglipat mula sa UmaPatcher-Edge**: Isang-pindot na awtomatikong paglipat ng mga signing keystore, plugin, at setting mula sa lumang UmaPatcher-Edge.
 - **Mga game mode**: Tracen (UM:PD · Hachimi) at Astraea (PC:RD JP · DaringTact) na may sariling palette at dashboard.
 - **On-device na pag-unpack ng library (Astraea at UM:PD Global)**:
-  - Binubuksan ng built-in na [Senbei](https://github.com/Tenshou170/Senbei) engine ang protektadong `libil2cpp.so` at `libnative.so` mula mismo sa arm64 split ng laro — walang kailangang PC tool at walang muling pag-upload ng file ng iba (para sa arm64 device lamang).
+  - Binubuksan ng built-in na [Senbei](https://github.com/Tenshou170/Senbei) engine ang protektadong `libil2cpp.so` at `libnative.so` mula mismo sa arm64 split ng laro — walang kailangang PC tool at walang muling pag-upload ng file ng iba (`arm64-v8a` at `x86_64` na device/emulator).
   - Ibinabalik din nito ang naka-encrypt na `libil2cpp.so` at obfuscated na `global-metadata.dat` ng UM:PD Global mula sa split APK o XAPK.
 - **Babala sa one-way na patch**: sinasabi ng Astraea mode na hindi maibabalik sa orihinal ang naka-patch na PC:RD; para makapaglaro nang walang mod, kailangang i-install muli mula sa Play Store.
 
@@ -79,7 +79,7 @@ Dalawang epekto ang sinasabi rin sa app: naka-sign ang naka-patch na build gamit
 | :--- | :--- | :--- |
 | **Android OS** | Android 7.0 (API Level 24)+ | Ginawa at sinubukan para sa Android 17 (API Level 37) |
 | **Target na App** | Sinusuportahang UM:PD Client | Edisyong JP, TW/HK, KR, o Global |
-| **Target ng Astraea** | PC:RD (JP) | arm64-v8a split; kailangan ng arm64 device para sa on-device unpack |
+| **Target ng Astraea** | PC:RD (JP) | arm64-v8a split; sinusuportahan ng on-device unpack ang `arm64-v8a` at `x86_64` |
 | **Root (Opsyonal)** | Magisk / KernelSU / APatch | Kinakailangan lamang para sa Direct Install |
 | **Shizuku (Opsyonal)** | Shizuku v13+ | Para sa rootless na pag-install ng split APK / XAPK |
 

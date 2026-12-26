@@ -75,7 +75,7 @@ Kung hindi tinukoy ang `SIGNING_KEY_FILE`, gagamitin ng release build ang kasama
 
 ### Native bridge (opsyonal)
 
-Nasa `app/src/main/rust/senbei-jni` ang on-device na pag-unpack ng library ng Astraea at UM:PD Global; binubuo ito ng `buildSenbeiJni` Gradle task gamit ang Cargo patungong `lib/arm64-v8a/libsenbei_jni.so`.
+Nasa `app/src/main/rust/senbei-jni` ang on-device na pag-unpack ng library ng Astraea at UM:PD Global; binubuo ito ng `buildSenbeiJni` Gradle task gamit ang Cargo patungong `lib/arm64-v8a/libsenbei_jni.so` at `lib/x86_64/libsenbei_jni.so`.
 
 ```bash
 rustup target add aarch64-linux-android
@@ -102,7 +102,7 @@ Patakbuhin ang mga unit test ng codebase:
 
 - **Extensions Asset (`extensions.dex`)**: Ang bahagi ng DocumentsProvider sa `src/main/extensions` ay awtomatikong kinokompile at ginagawang dex file sa oras ng build bago i-package ang mga asset, at inilalagay sa `app/src/main/assets/extensions.dex`.
 - **Open Source Licenses**: Ang plugin na `aboutlibraries` ay awtomatikong bumubuo ng mga depinisyon ng lisensya sa `raw/aboutlibraries.json` habang nagbi-build.
-- **Native bridge (`libsenbei_jni.so`)**: binubuo ng `buildSenbeiJni` task ang Cargo crate sa `app/src/main/rust/senbei-jni`, inilalagay sa `app/build/generated/senbeiJniLibs` at nababalot bilang arm64-v8a JNI library. Naka-link dito ang [Senbei](https://github.com/Tenshou170/Senbei) (AGPL-3.0-only) — tingnan ang [NOTICE](../NOTICE).
+- **Native bridge (`libsenbei_jni.so`)**: binubuo ng `buildSenbeiJni` task ang Cargo crate sa `app/src/main/rust/senbei-jni`, inilalagay sa `app/build/generated/senbeiJniLibs` at nababalot bilang `arm64-v8a` at `x86_64` JNI library. Naka-link dito ang [Senbei](https://github.com/Tenshou170/Senbei) (AGPL-3.0-only) — tingnan ang [NOTICE](../NOTICE).
 
 ---
 
@@ -118,7 +118,7 @@ Patakbuhin ang mga unit test ng codebase:
 | **Compose BOM** | 2026.09.00 | Foundation ng Material 3 & Compose UI |
 | **Gradle** | 9.8.1 | Wrapper distribution |
 | **AGP** | 9.4.1 | Android Gradle Plugin |
-| **Native bridge** | Rust + NDK (opsyonal) | `libsenbei_jni.so`, arm64-v8a lang |
+| **Native bridge** | Rust + NDK (opsyonal) | `libsenbei_jni.so`, `arm64-v8a` at `x86_64` |
 
 ---
 

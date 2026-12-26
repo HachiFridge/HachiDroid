@@ -75,7 +75,7 @@ export SIGNING_KEY_PASSWORD="your_key_password"
 
 ### ネイティブブリッジ（任意）
 
-Astraea および UM:PD Global の端末上ライブラリ復元は `app/src/main/rust/senbei-jni` にあり、`buildSenbeiJni` Gradle タスクが Cargo 経由でコンパイルして `lib/arm64-v8a/libsenbei_jni.so` にします。
+Astraea および UM:PD Global の端末上ライブラリ復元は `app/src/main/rust/senbei-jni` にあり、`buildSenbeiJni` Gradle タスクが Cargo 経由でコンパイルして `lib/arm64-v8a/libsenbei_jni.so` および `lib/x86_64/libsenbei_jni.so` にします。
 
 ```bash
 rustup target add aarch64-linux-android
@@ -102,7 +102,7 @@ Gradle は `local.properties` の `ndk.dir`、次に `ANDROID_NDK_ROOT` / `ANDRO
 
 - **Extensions アセット (`extensions.dex`)**: `src/main/extensions` に配置されている DocumentsProvider コンポーネントは、アセットのパッケージ化前にビルド時に自動でコンパイルおよび dex 化され、`app/src/main/assets/extensions.dex` に組み込まれます。
 - **オープンソースライセンス**: `aboutlibraries` プラグインにより、ビルド時にオープンソースライセンス定義が `raw/aboutlibraries.json` に自動生成されます。
-- **ネイティブブリッジ (`libsenbei_jni.so`)**: `app/src/main/rust/senbei-jni` の Cargo クレートを `buildSenbeiJni` タスクがビルドし、`app/build/generated/senbeiJniLibs` に配置して arm64-v8a の JNI ライブラリとして同梱します。[Senbei](https://github.com/Tenshou170/Senbei)（AGPL-3.0-only）をリンクします — [NOTICE](../NOTICE) を参照。
+- **ネイティブブリッジ (`libsenbei_jni.so`)**: `app/src/main/rust/senbei-jni` の Cargo クレートを `buildSenbeiJni` タスクがビルドし、`app/build/generated/senbeiJniLibs` に配置して `arm64-v8a`・`x86_64` の JNI ライブラリとして同梱します。[Senbei](https://github.com/Tenshou170/Senbei)（AGPL-3.0-only）をリンクします — [NOTICE](../NOTICE) を参照。
 
 ---
 
@@ -118,7 +118,7 @@ Gradle は `local.properties` の `ndk.dir`、次に `ANDROID_NDK_ROOT` / `ANDRO
 | **Compose BOM** | 2026.09.00 | Material 3 & Compose UI 基盤 |
 | **Gradle** | 9.8.1 | ラッパー配布版 |
 | **AGP** | 9.4.1 | Android Gradle Plugin |
-| **ネイティブブリッジ** | Rust + NDK（任意） | `libsenbei_jni.so`、arm64-v8a のみ |
+| **ネイティブブリッジ** | Rust + NDK（任意） | `libsenbei_jni.so`、`arm64-v8a`・`x86_64` |
 
 ---
 

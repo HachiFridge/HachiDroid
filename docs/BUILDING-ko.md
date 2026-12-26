@@ -75,7 +75,7 @@ export SIGNING_KEY_PASSWORD="your_key_password"
 
 ### 네이티브 브리지 (선택)
 
-Astraea 및 UM:PD Global의 기기 내 라이브러리 복원은 `app/src/main/rust/senbei-jni`에 있으며, `buildSenbeiJni` Gradle 태스크가 Cargo로 컴파일해 `lib/arm64-v8a/libsenbei_jni.so`로 만듭니다.
+Astraea 및 UM:PD Global의 기기 내 라이브러리 복원은 `app/src/main/rust/senbei-jni`에 있으며, `buildSenbeiJni` Gradle 태스크가 Cargo로 컴파일해 `lib/arm64-v8a/libsenbei_jni.so` 및 `lib/x86_64/libsenbei_jni.so`로 만듭니다.
 
 ```bash
 rustup target add aarch64-linux-android
@@ -102,7 +102,7 @@ Gradle은 `local.properties`의 `ndk.dir`, 그다음 `ANDROID_NDK_ROOT` / `ANDRO
 
 - **Extensions 에셋 (`extensions.dex`)**: `src/main/extensions`에 위치한 DocumentsProvider 구성 요소는 빌드 도중 에셋 패키징 전에 자동으로 컴파일 및 dex 변환되어 `app/src/main/assets/extensions.dex`에 포함됩니다.
 - **오픈소스 라이선스**: 빌드 시 `aboutlibraries` 플러그인이 `raw/aboutlibraries.json`에 라이선스 메타데이터를 자동 생성합니다.
-- **네이티브 브리지 (`libsenbei_jni.so`)**: `app/src/main/rust/senbei-jni`의 Cargo 크레이트를 `buildSenbeiJni` 태스크가 빌드해 `app/build/generated/senbeiJniLibs`에 배치하고 arm64-v8a JNI 라이브러리로 패키징합니다. [Senbei](https://github.com/Tenshou170/Senbei)(AGPL-3.0-only)를 링크합니다 — [NOTICE](../NOTICE) 참고.
+- **네이티브 브리지 (`libsenbei_jni.so`)**: `app/src/main/rust/senbei-jni`의 Cargo 크레이트를 `buildSenbeiJni` 태스크가 빌드해 `app/build/generated/senbeiJniLibs`에 배치하고 `arm64-v8a` 및 `x86_64` JNI 라이브러리로 패키징합니다. [Senbei](https://github.com/Tenshou170/Senbei)(AGPL-3.0-only)를 링크합니다 — [NOTICE](../NOTICE) 참고.
 
 ---
 
@@ -118,7 +118,7 @@ Gradle은 `local.properties`의 `ndk.dir`, 그다음 `ANDROID_NDK_ROOT` / `ANDRO
 | **Compose BOM** | 2026.09.00 | Material 3 및 Compose UI 기반 |
 | **Gradle** | 9.8.1 | 래퍼 배포판 |
 | **AGP** | 9.4.1 | Android Gradle 플러그인 |
-| **네이티브 브리지** | Rust + NDK (선택) | `libsenbei_jni.so`, arm64-v8a 전용 |
+| **네이티브 브리지** | Rust + NDK (선택) | `libsenbei_jni.so`, `arm64-v8a` 및 `x86_64` |
 
 ---
 

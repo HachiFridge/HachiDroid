@@ -75,7 +75,7 @@ export SIGNING_KEY_PASSWORD="your_key_password"
 
 ### 原生橋接（選用）
 
-Astraea 與 UM:PD Global 的裝置內程式庫還原位於 `app/src/main/rust/senbei-jni`，由 `buildSenbeiJni` Gradle 工作透過 Cargo 編譯為 `lib/arm64-v8a/libsenbei_jni.so`。
+Astraea 與 UM:PD Global 的裝置內程式庫還原位於 `app/src/main/rust/senbei-jni`，由 `buildSenbeiJni` Gradle 工作透過 Cargo 編譯為 `lib/arm64-v8a/libsenbei_jni.so` 與 `lib/x86_64/libsenbei_jni.so`。
 
 ```bash
 rustup target add aarch64-linux-android
@@ -102,7 +102,7 @@ Gradle 會依序從 `local.properties` 的 `ndk.dir`、`ANDROID_NDK_ROOT` / `AND
 
 - **Extensions 資產 (`extensions.dex`)**：位於 `src/main/extensions` 的 DocumentsProvider 元件會在資產封裝前於建置期間自動編譯並轉為 dex，隨後嵌入至 `app/src/main/assets/extensions.dex`。
 - **開源授權聲明**：建置期間 `aboutlibraries` 外掛程式會自動將相依套件授權資訊匯出至 `raw/aboutlibraries.json`。
-- **原生橋接（`libsenbei_jni.so`）**：`buildSenbeiJni` 工作編譯 `app/src/main/rust/senbei-jni` 的 Cargo crate，輸出至 `app/build/generated/senbeiJniLibs`，再以 arm64-v8a JNI 程式庫封裝。它連結 [Senbei](https://github.com/Tenshou170/Senbei)（AGPL-3.0-only）——見 [NOTICE](../NOTICE)。
+- **原生橋接（`libsenbei_jni.so`）**：`buildSenbeiJni` 工作編譯 `app/src/main/rust/senbei-jni` 的 Cargo crate，輸出至 `app/build/generated/senbeiJniLibs`，再以 `arm64-v8a` 與 `x86_64` JNI 程式庫封裝。它連結 [Senbei](https://github.com/Tenshou170/Senbei)（AGPL-3.0-only）——見 [NOTICE](../NOTICE)。
 
 ---
 
@@ -118,7 +118,7 @@ Gradle 會依序從 `local.properties` 的 `ndk.dir`、`ANDROID_NDK_ROOT` / `AND
 | **Compose BOM** | 2026.09.00 | Material 3 與 Compose UI 核心 |
 | **Gradle** | 9.8.1 | Wrapper 發行版本 |
 | **AGP** | 9.4.1 | Android Gradle 外掛程式 |
-| **原生橋接** | Rust + NDK（選用） | `libsenbei_jni.so`，僅 arm64-v8a |
+| **原生橋接** | Rust + NDK（選用） | `libsenbei_jni.so`，`arm64-v8a` 與 `x86_64` |
 
 ---
 

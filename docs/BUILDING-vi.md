@@ -75,7 +75,7 @@ Nếu không chỉ định `SIGNING_KEY_FILE`, bản phát hành sẽ tự độ
 
 ### Cầu nối native (tùy chọn)
 
-Tính năng khôi phục thư viện trên thiết bị cho Astraea và UM:PD Global nằm ở `app/src/main/rust/senbei-jni`; tác vụ Gradle `buildSenbeiJni` biên dịch nó bằng Cargo thành `lib/arm64-v8a/libsenbei_jni.so`.
+Tính năng khôi phục thư viện trên thiết bị cho Astraea và UM:PD Global nằm ở `app/src/main/rust/senbei-jni`; tác vụ Gradle `buildSenbeiJni` biên dịch nó bằng Cargo thành `lib/arm64-v8a/libsenbei_jni.so` và `lib/x86_64/libsenbei_jni.so`.
 
 ```bash
 rustup target add aarch64-linux-android
@@ -102,7 +102,7 @@ Chạy toàn bộ các bài kiểm thử đơn vị:
 
 - **Tài nguyên Extensions (`extensions.dex`)**: Thành phần DocumentsProvider tại `src/main/extensions` được tự động biên dịch và tạo thành tệp dex trước khi đóng gói tài nguyên, nằm tại `app/src/main/assets/extensions.dex`.
 - **Giấy phép mã nguồn mở**: Plugin `aboutlibraries` tự động tạo thông tin giấy phép tại `raw/aboutlibraries.json` trong quá trình xây dựng.
-- **Cầu nối native (`libsenbei_jni.so`)**: tác vụ `buildSenbeiJni` biên dịch crate `app/src/main/rust/senbei-jni`, đặt kết quả vào `app/build/generated/senbeiJniLibs` rồi đóng gói thành thư viện JNI arm64-v8a. Nó liên kết [Senbei](https://github.com/Tenshou170/Senbei) (AGPL-3.0-only) — xem [NOTICE](../NOTICE).
+- **Cầu nối native (`libsenbei_jni.so`)**: tác vụ `buildSenbeiJni` biên dịch crate `app/src/main/rust/senbei-jni`, đặt kết quả vào `app/build/generated/senbeiJniLibs` rồi đóng gói thành thư viện JNI `arm64-v8a` và `x86_64`. Nó liên kết [Senbei](https://github.com/Tenshou170/Senbei) (AGPL-3.0-only) — xem [NOTICE](../NOTICE).
 
 ---
 
@@ -118,7 +118,7 @@ Chạy toàn bộ các bài kiểm thử đơn vị:
 | **Compose BOM** | 2026.09.00 | Nền tảng Material 3 & Compose UI |
 | **Gradle** | 9.8.1 | Bản phân phối wrapper |
 | **AGP** | 9.4.1 | Android Gradle Plugin |
-| **Cầu nối native** | Rust + NDK (tùy chọn) | `libsenbei_jni.so`, chỉ arm64-v8a |
+| **Cầu nối native** | Rust + NDK (tùy chọn) | `libsenbei_jni.so`, `arm64-v8a` và `x86_64` |
 
 ---
 

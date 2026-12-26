@@ -46,7 +46,7 @@ HachiDroid は、モバイルゲームのクライアントに MOD ランタイ�
 - **UmaPatcher-Edge からの移行**: 従来の UmaPatcher-Edge から署名キーストア、プラグイン、設定をワンクリックで自動移行。
 - **ゲームモード**: モードごとの配色とダッシュボードを備えた Tracen（UM:PD・Hachimi）と Astraea（PC:RD JP・DaringTact）。
 - **端末上でのライブラリ展開 (Astraea & UM:PD Global)**:
-  - 内蔵の [Senbei](https://github.com/Tenshou170/Senbei) エンジンで、保護された `libil2cpp.so` と `libnative.so` をゲームの arm64 スプリットから直接展開・復元します。PC 用ツールも再アップロードも不要です（arm64 端末のみ対応）。
+  - 内蔵の [Senbei](https://github.com/Tenshou170/Senbei) エンジンで、保護された `libil2cpp.so` と `libnative.so` をゲームの arm64 スプリットから直接展開・復元します。PC 用ツールも再アップロードも不要です（`arm64-v8a`・`x86_64` 端末／エミュレーター対応）。
   - 同様に UM:PD Global の暗号化された `libil2cpp.so` と難読化された `global-metadata.dat` を分割APKまたはXAPKから復元します。
 - **一方通行のパッチ警告**: Astraea モードは、パッチ適用済みの PC:RD を純正状態に戻せないことを明示します。未改造で遊ぶには Play ストアから再インストールが必要です。
 
@@ -79,7 +79,7 @@ HachiDroid は、モバイルゲームのクライアントに MOD ランタイ�
 | :--- | :--- | :--- |
 | **Android OS** | Android 7.0 (API Level 24) 以上 | Android 17 (API Level 37) 向けに構築・テスト済み |
 | **対象アプリ** | サポート対象の UM:PD クライアント | 日本版、繁体字版、韓国版、グローバル版 |
-| **Astraea 対象** | PC:RD (JP) | arm64-v8a スプリット。端末上での復元は arm64 端末が必要 |
+| **Astraea 対象** | PC:RD (JP) | arm64-v8a スプリット。端末上での復元は `arm64-v8a`・`x86_64` に対応 |
 | **Root (任意)** | Magisk / KernelSU / APatch | Direct Install モードでのみ必要 |
 | **Shizuku (任意)** | Shizuku v13 以上 | Rootなしでの分割APK / XAPKインストール用 |
 

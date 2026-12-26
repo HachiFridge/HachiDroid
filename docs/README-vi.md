@@ -46,7 +46,7 @@ HachiDroid là ứng dụng Android mã nguồn mở giúp chèn và vá runtime
 - **Chuyển đổi từ UmaPatcher-Edge**: Tự động chuyển đổi kho khóa ký (keystore), plugin và cài đặt từ phiên bản UmaPatcher-Edge cũ.
 - **Chế độ game**: Tracen (UM:PD · Hachimi) và Astraea (PC:RD JP · DaringTact) với bảng màu và dashboard riêng.
 - **Giải nén thư viện trên thiết bị (Astraea & UM:PD Global)**:
-  - Công cụ [Senbei](https://github.com/Tenshou170/Senbei) tích hợp khôi phục `libil2cpp.so` và `libnative.so` được bảo vệ ngay từ APK config arm64 của game — không cần công cụ trên PC và không phải tải lại tệp (chỉ hỗ trợ thiết bị arm64).
+  - Công cụ [Senbei](https://github.com/Tenshou170/Senbei) tích hợp khôi phục `libil2cpp.so` và `libnative.so` được bảo vệ ngay từ APK config arm64 của game — không cần công cụ trên PC và không phải tải lại tệp (thiết bị/giả lập `arm64-v8a` và `x86_64`).
   - Đồng thời khôi phục `libil2cpp.so` đã mã hóa và `global-metadata.dat` bị xáo trộn của UM:PD Global từ APK chia nhỏ hoặc XAPK.
 - **Cảnh báo vá một chiều**: chế độ Astraea nêu rõ không thể đưa PC:RD đã vá về bản gốc; muốn chơi bản gốc phải cài lại từ Play Store.
 
@@ -79,7 +79,7 @@ Hai hệ quả cũng được nêu ngay trong ứng dụng: bản đã vá đư�
 | :--- | :--- | :--- |
 | **Hệ điều hành Android** | Android 7.0 (API Level 24)+ | Xây dựng và thử nghiệm trên Android 17 (API Level 37) |
 | **Ứng dụng mục tiêu** | Client UM:PD được hỗ trợ | Phiên bản JP, TW/HK, KR hoặc Global |
-| **Mục tiêu Astraea** | PC:RD (JP) | APK config arm64-v8a; khôi phục trên thiết bị cần máy arm64 |
+| **Mục tiêu Astraea** | PC:RD (JP) | APK config arm64-v8a; khôi phục trên thiết bị hỗ trợ `arm64-v8a` và `x86_64` |
 | **Root (Tùy chọn)** | Magisk / KernelSU / APatch | Chỉ cần thiết cho chế độ Cài đặt trực tiếp |
 | **Shizuku (Tùy chọn)** | Shizuku v13+ | Để cài đặt split APK / XAPK không cần root |
 

@@ -46,7 +46,7 @@
 - **UmaPatcher-Edge 마이그레이션**: 기존 UmaPatcher-Edge 설치로부터 서명 키스토어, 플러그인, 설정을 원클릭으로 자동 이전.
 - **게임 모드**: 모드별 팔레트와 대시보드를 갖춘 Tracen(UM:PD · Hachimi)과 Astraea(PC:RD JP · DaringTact).
 - **기기 내 라이브러리 풀기 (Astraea 및 UM:PD Global)**:
-  - 내장 [Senbei](https://github.com/Tenshou170/Senbei) 엔진으로 보호된 `libil2cpp.so`와 `libnative.so`를 게임의 arm64 스플릿에서 직접 복원합니다. PC 도구도, 파일 재업로드도 필요 없습니다(arm64 기기 전용).
+  - 내장 [Senbei](https://github.com/Tenshou170/Senbei) 엔진으로 보호된 `libil2cpp.so`와 `libnative.so`를 게임의 arm64 스플릿에서 직접 복원합니다. PC 도구도, 파일 재업로드도 필요 없습니다(`arm64-v8a` 및 `x86_64` 기기/에뮬레이터 지원).
   - 마찬가지로 UM:PD Global의 암호화된 `libil2cpp.so`와 난독화된 `global-metadata.dat`도 분할 APK 또는 XAPK에서 복원합니다.
 - **되돌릴 수 없는 패치 경고**: Astraea 모드는 패치된 PC:RD를 순정 상태로 되돌릴 수 없음을 명시합니다. 순정으로 플레이하려면 Play 스토어에서 다시 설치해야 합니다.
 
@@ -79,7 +79,7 @@
 | :--- | :--- | :--- |
 | **Android OS** | Android 7.0 (API Level 24) 이상 | Android 17 (API Level 37) 기준 빌드 및 테스트 완료 |
 | **대상 앱** | 지원되는 UM:PD 클라이언트 | 일본판, 번체 중국어판, 한국판 또는 글로벌판 |
-| **Astraea 대상** | PC:RD (JP) | arm64-v8a 스플릿. 기기 내 복원은 arm64 기기 필요 |
+| **Astraea 대상** | PC:RD (JP) | arm64-v8a 스플릿. 기기 내 복원은 `arm64-v8a` 및 `x86_64` 지원 |
 | **Root (선택)** | Magisk / KernelSU / APatch | 직접 설치(Direct Install) 모드에서만 필요 |
 | **Shizuku (선택)** | Shizuku v13 이상 | 무루팅 분할 APK / XAPK 설치 시 필요 |
 

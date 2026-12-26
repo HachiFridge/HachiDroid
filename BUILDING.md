@@ -173,7 +173,7 @@ Execute the full unit test suite:
 
 - **Extensions Asset (`extensions.dex`)**: The DocumentsProvider component located in `src/main/extensions` is automatically compiled and dexed into `app/src/main/assets/extensions.dex` during build time before asset packaging.
 - **Open Source Licenses**: The `aboutlibraries` plugin generates open-source license definitions into `raw/aboutlibraries.json` during build.
-- **Native Bridge (`libsenbei_jni.so`)**: `app/src/main/rust/senbei-jni` is built by `buildSenbeiJni` and staged into `app/build/generated/senbeiJniLibs` for packaging as an arm64-v8a JNI library. Links [Senbei](https://github.com/Tenshou170/Senbei) (AGPL-3.0-only) — see [NOTICE](NOTICE).
+- **Native Bridge (`libsenbei_jni.so`)**: `app/src/main/rust/senbei-jni` is built by `buildSenbeiJni` and staged into `app/build/generated/senbeiJniLibs` for packaging as `arm64-v8a` and `x86_64` JNI libraries. Links [Senbei](https://github.com/Tenshou170/Senbei) (AGPL-3.0-only) — see [NOTICE](NOTICE).
 
 ---
 
@@ -189,7 +189,7 @@ Execute the full unit test suite:
 | **Compose BOM** | 2026.09.00 | Material 3 & Compose UI foundation |
 | **Gradle** | 9.8.1 | Wrapper distribution |
 | **AGP** | 9.4.1 | Android Gradle Plugin |
-| **Native Bridge** | Rust + NDK (Optional) | `libsenbei_jni.so`, arm64-v8a only |
+| **Native Bridge** | Rust + NDK (Optional) | `libsenbei_jni.so`, `arm64-v8a` and `x86_64` |
 
 ---
 
