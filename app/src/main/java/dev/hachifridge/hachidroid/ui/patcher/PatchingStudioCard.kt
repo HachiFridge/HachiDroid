@@ -387,12 +387,12 @@ fun PatchingStudioCard(
         }
     }
 
-    if (staleFilesError != null) {
+    staleFilesError?.let { errorMessage ->
         SimpleOkCancelDialog(
             title = stringResource(R.string.patch),
             onClose = { staleFilesError = null }
         ) {
-            Text(staleFilesError!!)
+            Text(errorMessage)
         }
     }
 

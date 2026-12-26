@@ -9,6 +9,7 @@ import dev.hachifridge.hachidroid.utils.showToast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 object UpdateChecker {
     private const val CHECK_TIMEOUT = 300000 // 5 minutes
@@ -18,7 +19,7 @@ object UpdateChecker {
     private val currentVersion = parseVersion(BuildConfig.VERSION_NAME)
     private val scope = CoroutineScope(Dispatchers.IO)
 
-    private var running = false
+    private val running = AtomicBoolean(false)
     var callback: (tagName: String, changelog: String?) -> Unit = { _, _ -> }
 
     /** Assets of the release that triggered the current update dialog. */
@@ -41,19 +42,22 @@ object UpdateChecker {
                     preferences[PrefKey.LAST_UPDATE_CHECK] = currentTime
                 }
 
+                if (!running.compareAndSet(false, true))
+                    return@launch
+
                 try {
-                    running = true
                     rawRun()
                 }
                 catch (_: Exception) {}
-                running = false
+                finally {
+                    running.set(false)
+                }
             }
         }
     }
 
     fun run(context: Context? = null) {
-        if (running) return
-        running = true
+        if (!running.compareAndSet(false, true)) return
 
         scope.launch {
             try {
@@ -70,13 +74,15 @@ object UpdateChecker {
                     Toast.LENGTH_SHORT
                 )
             }
-            running = false
+            finally {
+                running.set(false)
+            }
         }
     }
 
     private fun rawRun(): Boolean {
         val release = releases.fetchLatest()
-        val tagName = release["tag_name"] as String
+        val tagName = release["tag_name"] as? String ?: return false
         val latestVersion = parseVersion(tagName.removePrefix("v"))
         val changelog = (release["body"] as? String)?.trim()?.takeIf { it.isNotEmpty() }
 

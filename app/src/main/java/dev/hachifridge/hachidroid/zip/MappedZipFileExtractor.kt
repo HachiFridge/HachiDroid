@@ -33,20 +33,22 @@ class MappedZipFileExtractor(
     private val zip = ZipInputStream(inputStream)
 
     override suspend fun extractAll(dir: File, checkActive: () -> Unit, progressCallback: (Float) -> Unit) {
-        var localFileHeader: LocalFileHeader?
         var readLen: Int
         val readBuffer = ByteArray(524288)
         var totalReadLen = 0L
-        while ((zip.nextEntry.also { localFileHeader = it }) != null) {
+        val rootPrefix = dir.canonicalPath + File.separator
+        while (true) {
+            val localFileHeader: LocalFileHeader = zip.nextEntry ?: break
             checkActive()
-            val extractedFile = dir.resolve(localFileHeader!!.fileName)
-            val areRelated =
-                extractedFile.canonicalPath.startsWith(dir.canonicalPath + File.separator)
+            val entryName = localFileHeader.fileName
+            if (entryName.isNullOrEmpty() || localFileHeader.isDirectory) continue
+            val extractedFile = dir.resolve(entryName)
+            val areRelated = extractedFile.canonicalPath.startsWith(rootPrefix)
             if (!areRelated) {
                 Log.w("HachiDroid", "File path sanitized: $extractedFile")
                 continue
             }
-            val extractDir = extractedFile.parentFile!!
+            val extractDir = extractedFile.parentFile ?: continue
             if (!extractDir.exists()) extractDir.mkdirs()
 
             extractedFile.outputStream().use { output ->
@@ -54,7 +56,9 @@ class MappedZipFileExtractor(
                     checkActive()
                     output.write(readBuffer, 0, readLen)
                     totalReadLen += readLen
-                    progressCallback(totalReadLen / totalSize)
+                    if (totalSize > 0f) {
+                        progressCallback(totalReadLen / totalSize)
+                    }
                 }
             }
         }

@@ -91,6 +91,7 @@ class SettingsViewModel : ViewModel() {
     }
 
     fun saveHachimiLibsVersion(context: Context, value: String) {
+        hachimiLibsVersion = value
         viewModelScope.launch {
             context.dataStore.edit { it[PrefKey.HACHIMI_LIBS_VERSION] = value }
         }
