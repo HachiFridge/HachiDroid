@@ -41,7 +41,7 @@
   - **Local Binaries**: Sideload and test local custom `.so` binaries with one tap.
   - **Plugin System**: Sideload and manage extra native `.so` plugins with individual toggle controls.
 - **On-Device Library Unpacking (Astraea & UM:PD Global)**:
-  - Restores protected `libil2cpp.so` and `libnative.so` straight from the game's arm64 split using an embedded [Senbei](https://github.com/Tenshou170/Senbei) engine — no desktop tools or manual dump transfers required (arm64 devices only).
+  - Restores protected `libil2cpp.so` and `libnative.so` straight from the game's arm64 split using an embedded [Senbei](https://github.com/Tenshou170/Senbei) engine — no desktop tools or manual dump transfers required (`arm64-v8a` and `x86_64` devices/emulators).
   - Restores UM:PD Global's encrypted `libil2cpp.so` and its obfuscated `global-metadata.dat` the same way, from the split APKs or from an XAPK.
 - **Modern Storage & DocumentsProvider**:
   - Optional DocumentsProvider export allowing file managers access to `/data/data` (required for Android 16 QPR2+ and Android 17+).
@@ -82,7 +82,7 @@ The dropdown in the hero card picks the game family, and the choice runs through
 | :--- | :--- | :--- |
 | **Android OS** | Android 7.0 (API Level 24)+ | Targeted and tested for Android 17 (API Level 37) |
 | **Target App (Tracen)** | Supported UM:PD Client | JP, TW/HK, KR, or Global edition |
-| **Target App (Astraea)** | PC:RD (JP) | arm64-v8a split; on-device unpack needs arm64 device |
+| **Target App (Astraea)** | PC:RD (JP) | arm64-v8a split; on-device unpack supports `arm64-v8a` and `x86_64` |
 | **Root (Optional)** | Magisk / KernelSU / APatch | Only required for Direct Install mode |
 | **Shizuku (Optional)** | Shizuku v13+ | For rootless split APK / XAPK installation |
 
