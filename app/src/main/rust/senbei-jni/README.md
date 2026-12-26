@@ -1,36 +1,27 @@
 # senbei-jni
 
-The JNI bridge HachiDroid uses to restore protected game libraries and metadata assets on device.
+Thin JNI bridge allowing HachiDroid to restore protected game libraries and metadata on device (used by Astraea and UM:PD Global).
 
-It is a thin seam, not a copy of Senbei: two exported functions (`nativeIsProtectedLibrary`,
-`nativeRestoreLibrary`) over `senbei_engine::android`, plus the Android-specific plumbing Senbei's
-CLI does not need — a caller-owned scratch root for `TMPDIR`, JSON results instead of exceptions,
-and panic containment at the FFI boundary. Nothing here reimplements engine logic; if a restore
-behaves differently from the Senbei CLI, the engine is where to look.
+It wraps `senbei_engine::android` with three exported functions:
+- `nativeIsProtectedLibrary`
+- `nativeUnpackLibrary`
+- `nativeRestoreMetadata`
+
+It handles Android-specific plumbing only (caller-owned `TMPDIR`, JSON result envelopes, panic containment at the FFI boundary); all restoration logic lives upstream in [Senbei](https://github.com/Tenshou170/Senbei).
 
 ## Build
 
-Gradle drives Cargo (`buildSenbeiJni` in `app/build.gradle.kts`), so a normal Android build is
-enough when the toolchain is present:
+Gradle drives Cargo via `buildSenbeiJni` (delegating to `buildSenbeiJniArm64_v8a` and `buildSenbeiJniX86_64` in `app/build.gradle.kts`):
 
 - `cargo` on `PATH` (or `CARGO=/path/to/cargo`)
-- an Android NDK, resolved from, in order: `ndk.dir` in `local.properties`, `ANDROID_NDK_ROOT`,
-  `ANDROID_NDK_HOME`, then the newest NDK under the SDK
-- the `aarch64-linux-android` standard library installed (`rustup target add aarch64-linux-android`)
+- Android NDK (resolved from `ndk.dir` in `local.properties`, `ANDROID_NDK_ROOT`, `ANDROID_NDK_HOME`, or newest under the SDK)
+- Rust targets:
+  ```bash
+  rustup target add aarch64-linux-android x86_64-linux-android
+  ```
 
-Without those the task is skipped, no `.so` is packaged, `SenbeiNative.isAvailable` is false and
-the UI simply does not offer on-device restore. That is a supported configuration: the app still
-accepts libraries the user supplies.
-
-Only `arm64-v8a` is built. PC:RD ships arm64 libraries, and restoring a game you cannot run on
-the current ABI would waste several hundred megabytes.
+Both `arm64-v8a` and `x86_64` are built so on-device unpacking works on ARM64 phones as well as `x86_64` devices/emulators. If Cargo, an NDK, or a target is missing, that ABI is skipped and the app falls back to user-supplied libraries.
 
 ## Licensing
 
-Senbei is AGPL-3.0-only and this crate is a derivative work of it (`Cargo.toml` says so). An APK
-containing `libsenbei_jni.so` is therefore covered by the AGPL: the corresponding source must be
-offered, including this crate. Do not ship the built library in a build whose distribution terms
-cannot meet that.
-
-The engine also requires that restored binaries are never redistributed, so HachiDroid restores
-only into the user's own storage and must not host or upload the output.
+This crate links [Senbei](https://github.com/Tenshou170/Senbei) (**AGPL-3.0-only**). Any APK packaging `libsenbei_jni.so` carries AGPL-3.0 obligations for this component alongside HachiDroid's GPL-3.0 license; see [`NOTICE`](../../../../../NOTICE). Restored binaries must never be redistributed.

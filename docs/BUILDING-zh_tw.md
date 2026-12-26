@@ -1,131 +1,93 @@
 <div align="center">
-  <h1>HachiDroid 建置指南</h1>
-  <p><b>環境需求、設定與編譯詳細指示</b></p>
+  <h1>從原始碼建置 HachiDroid</h1>
+  <p><b>環境設定、簽章、原生橋接與編譯指南</b></p>
 
   <p><a href="../BUILDING.md">English</a> | <a href="BUILDING-fil.md">Filipino</a> | <a href="BUILDING-ja.md">日本語</a> | <a href="BUILDING-ko.md">한국어</a> | <a href="BUILDING-ru.md">Русский</a> | <a href="BUILDING-vi.md">Tiếng Việt</a> | <a href="BUILDING-zh_cn.md">简体中文</a> | 繁體中文</p>
 </div>
 
 ---
 
-## 建置需求
+## 先決條件
 
-請確認您的開發環境已安裝下列工具：
+- **JDK 21**（已在 `gradle/gradle-daemon-jvm.properties` 中鎖定）— 例如 [Eclipse Temurin 21](https://adoptium.net/temurin/releases/?version=21)。
+- **Android SDK**：`platforms;android-37.2`（Material 3 Expressive `1.6.0-alpha01` 所需）、`build-tools;37.0.0` 和 `platform-tools`。
+- **Git**（用於複製儲存庫）。
+- **原生橋接工具鏈（選用）** — 僅在建置用於 Astraea 與 UM:PD Global 裝置端解包的 `libsenbei_jni.so` 時需要：
+  - **Android NDK**：r27+（16 KB 頁面配置所需；建議 r29/r30）。
+  - **Rust 1.85+** 及兩個 Android 目標：
+    ```bash
+    rustup target add aarch64-linux-android x86_64-linux-android
+    ```
 
-- **JDK 21**：已鎖定於 `gradle/gradle-daemon-jvm.properties`。建議使用 [Eclipse Temurin 21](https://adoptium.net/temurin/releases/?version=21) 或 [Amazon Corretto 21](https://aws.amazon.com/corretto/)。
-- **Android SDK**：
-  - SDK 平台：`platforms;android-37` (Android 17)
-  - 建置工具：`build-tools;37.0.0`
-  - 平台工具：`platform-tools`
-- **Android NDK** *（選用 — 僅用於 Astraea 與 UM:PD Global 的裝置內還原）*：r29 或更新（已於 r30 驗證）。16 KB 頁面對齊要求 r27 以上。
-- **Rust 工具鏈** *（選用 — 同一功能）*：穩定版 Rust 1.85 以上，並安裝 `aarch64-linux-android` 目標（`rustup target add aarch64-linux-android`）。
-- **Git**：版本控制工具。
-
-> **注意**：以下指令皆以 Unix 終端機語法 (`./gradlew`) 為基準。在 Windows 環境下，請於命令提示字元或 PowerShell 中使用 `gradlew.bat`。
-
----
-
-## 設定步驟
-
-1. **複製專案庫**：
-   ```bash
-   git clone https://github.com/HachiFridge/HachiDroid.git
-   cd HachiDroid
-   ```
-
-2. **設定 Android SDK 路徑**：
-   於專案根目錄建立 `local.properties` 檔案並指明 Android SDK 位置：
-   ```properties
-   sdk.dir=/path/to/android/sdk
-   ```
-   *Linux 範例*：`sdk.dir=/home/username/Android/Sdk`  
-   *Windows 範例*：`sdk.dir=C:\\Users\\username\\AppData\\Local\\Android\\Sdk`
-
-   若使用 CLI 命令行工具安裝 SDK 元件：
-   ```bash
-   sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools"
-   ```
+相依套件與外掛程式版本在 [`gradle/libs.versions.toml`](../gradle/libs.versions.toml) 中管理；Gradle 版本在 [`gradle/wrapper/gradle-wrapper.properties`](../gradle/wrapper/gradle-wrapper.properties) 中鎖定。
 
 ---
 
-## 開始建置
+## 環境設定
 
-### Debug 建置
-編譯帶有內附 `debug.keystore` 簽署的測試版 APK：
 ```bash
-./gradlew assembleDebug
+git clone https://github.com/HachiFridge/HachiDroid.git
+cd HachiDroid
 ```
-成品位置：`app/build/outputs/apk/debug/app-debug.apk`
 
-### Release 建置
-編譯經過 R8 程式碼混淆與最佳化的高效能 Release 正式版 APK：
+在專案根目錄建立指向 Android SDK 的 `local.properties`：
+
+```properties
+# Linux / macOS
+sdk.dir=/home/username/Android/Sdk
+# Windows
+sdk.dir=C:\\Users\\username\\AppData\\Local\\Android\\Sdk
+```
+
+安裝所需的 SDK 元件：
+
 ```bash
-./gradlew assembleRelease
+sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
 ```
-成品位置：`app/build/outputs/apk/release/app-release.apk`
 
-若要使用個人簽章金鑰簽署 Release APK，請在建置前匯出下列環境變數：
+---
+
+## 發行簽章（選用）
+
+偵錯建置使用內建的 `debug.keystore`。除非設定了以下環境變數，否則發行建置也會退回使用 `debug.keystore`（在 PowerShell 中使用 `$env:VAR = "..."`）：
+
 ```bash
 export SIGNING_KEY_FILE="/path/to/release.keystore"
 export SIGNING_STORE_PASSWORD="your_keystore_password"
 export SIGNING_KEY_ALIAS="your_key_alias"
 export SIGNING_KEY_PASSWORD="your_key_password"
 ```
-*(在 Windows PowerShell 中，請使用 `$env:VARIABLE_NAME = "value"` 語法)*  
-若未指定 `SIGNING_KEY_FILE`，Release 建置會自動退回使用隨附的除錯金鑰。
-
-### 原生橋接（選用）
-
-Astraea 與 UM:PD Global 的裝置內程式庫還原位於 `app/src/main/rust/senbei-jni`，由 `buildSenbeiJni` Gradle 工作透過 Cargo 編譯為 `lib/arm64-v8a/libsenbei_jni.so` 與 `lib/x86_64/libsenbei_jni.so`。
-
-```bash
-rustup target add aarch64-linux-android
-cargo test --release --manifest-path app/src/main/rust/senbei-jni/Cargo.toml
-```
-
-使用真實程式庫的測試只有在你提供自行準備的樣本時才會執行。
-```bash
-SENBEI_TEST_LIB="/path/to/libil2cpp.so" \
-  cargo test --release --manifest-path app/src/main/rust/senbei-jni/Cargo.toml
-```
-
-Gradle 會依序從 `local.properties` 的 `ndk.dir`、`ANDROID_NDK_ROOT` / `ANDROID_NDK_HOME`、SDK 中最新的 NDK 尋找 NDK。若缺少 cargo 或 NDK，該工作會被略過，不會封裝 `.so`，應用程式會隱藏還原入口，一般建置仍可成功。
-
-### 執行單元測試
-執行涵蓋程式庫的完整單元測試：
-```bash
-./gradlew testDebugUnitTest
-```
 
 ---
 
-## 建置架構與資產說明
+## 建置與測試
 
-- **Extensions 資產 (`extensions.dex`)**：位於 `src/main/extensions` 的 DocumentsProvider 元件會在資產封裝前於建置期間自動編譯並轉為 dex，隨後嵌入至 `app/src/main/assets/extensions.dex`。
-- **開源授權聲明**：建置期間 `aboutlibraries` 外掛程式會自動將相依套件授權資訊匯出至 `raw/aboutlibraries.json`。
-- **原生橋接（`libsenbei_jni.so`）**：`buildSenbeiJni` 工作編譯 `app/src/main/rust/senbei-jni` 的 Cargo crate，輸出至 `app/build/generated/senbeiJniLibs`，再以 `arm64-v8a` 與 `x86_64` JNI 程式庫封裝。它連結 [Senbei](https://github.com/Tenshou170/Senbei)（AGPL-3.0-only）——見 [NOTICE](../NOTICE)。
+在 Linux/macOS 上使用 `./gradlew`，在 Windows 上使用 `gradlew.bat`：
 
----
-
-## 建置規格表
-
-| 屬性 | 設定值 | 說明 |
+| 工作 | 指令 | 輸出 |
 | :--- | :--- | :--- |
-| **Compile SDK** | 37 (Android 17) | 最新平台 API |
-| **Min SDK** | 24 (Android 7.0) | 涵蓋 99% 以上的現役 Android 裝置 |
-| **Target SDK** | 37 (Android 17) | 完整相容現代 Android 系統 |
-| **Java 位元組碼** | Java 21 | 透過 D8 脫糖以相容 API 24+ 執行環境 |
-| **Kotlin** | 2.4.21 | AGP 內建編譯器 |
-| **Compose BOM** | 2026.09.00 | Material 3 與 Compose UI 核心 |
-| **Gradle** | 9.8.1 | Wrapper 發行版本 |
-| **AGP** | 9.4.1 | Android Gradle 外掛程式 |
-| **原生橋接** | Rust + NDK（選用） | `libsenbei_jni.so`，`arm64-v8a` 與 `x86_64` |
+| Debug APK | `./gradlew assembleDebug` | `app/build/outputs/apk/debug/app-debug.apk` |
+| Release APK | `./gradlew assembleRelease` | `app/build/outputs/apk/release/app-release.apk` |
+| 單元測試 | `./gradlew testDebugUnitTest` | `app/build/test-results/` 中的測試報告 |
+| 原生橋接測試 | `cargo test --release --manifest-path app/src/main/rust/senbei-jni/Cargo.toml` | 主機單元測試（夾具測試可設定 `SENBEI_TEST_LIB=/path/to/libil2cpp.so`） |
+
+### 原生橋接 (`libsenbei_jni.so`)
+
+Gradle 會執行 `buildSenbeiJni`（委派給 `buildSenbeiJniArm64_v8a` 與 `buildSenbeiJniX86_64`），並將輸出暫存到 `app/build/generated/senbeiJniLibs/{arm64-v8a,x86_64}/`。
+
+NDK 依 `local.properties` 中的 `ndk.dir`、`ANDROID_NDK_ROOT`、`ANDROID_NDK_HOME` 或 SDK 下最新版本的順序解析。如果缺少 Cargo 或 NDK（或未安裝對應目標），該目標會被跳過，應用程式將隱藏裝置端解包功能而不會導致建置失敗。詳見 [`app/src/main/rust/senbei-jni/README.md`](../app/src/main/rust/senbei-jni/README.md) 與 [`NOTICE`](../NOTICE)。
+
+### 自動產生的建置資源
+
+- **`extensions.dex`**：從 `src/main/extensions` 自動編譯並打包至 `app/src/main/assets/extensions.dex`。
+- **`aboutlibraries.json`**：由 AboutLibraries 外掛程式為原生開源授權畫面產生（本機定義位於 `config/` 下）。
 
 ---
 
-## 常見問題排查
+## 疑難排解
 
-- **"Unsupported class file major version"**：目前系統中的 `JAVA_HOME` 或 IDE 的 Gradle JDK 與 Java 21 不相符。請在 Android Studio 設定中將 Gradle JDK 指定為 21（`Settings → Build, Execution, Deployment → Build Tools → Gradle`）。
-- **找不到 SDK 平台**：請確認已透過 `sdkmanager` 或 Android Studio SDK 管理器安裝 `platforms;android-37`。
-- **gradlew 權限不足**：在 Linux / macOS 下執行 `chmod +x gradlew`。
-- **沒有還原入口 / 缺少 `libsenbei_jni.so`**：找不到 cargo 或 NDK，`buildSenbeiJni` 被略過。安裝兩者後（見 *原生橋接*）重新建置；其餘功能不受影響。
-- **cargo 找不到 Android 連結器**：設定 `ANDROID_NDK_ROOT`（或 `local.properties` 中的 `ndk.dir`），讓它能定位 `aarch64-linux-android24-clang`。
+- **Unsupported class file major version**：將 Android Studio 的 Gradle JDK（或 `JAVA_HOME`）指向 JDK 21。
+- **Missing SDK platform**：確認已設定 `local.properties` 並安裝了 `platforms;android-37.2` + `build-tools;37.0.0`。
+- **`gradlew` 權限遭拒**：執行 `chmod +x gradlew`。
+- **缺少解包操作 / 找不到連結器**：安裝兩個 Rust 目標（`aarch64-linux-android`、`x86_64-linux-android`）並設定 `ANDROID_NDK_ROOT`（或 `local.properties` 中的 `ndk.dir`）。
+- **記憶體不足**：在 `gradle.properties` 中提高 `org.gradle.jvmargs`（例如 `-Xmx4096m`）。

@@ -20,15 +20,17 @@ Portions of this software are based on and incorporate code from:
 
 ========================================================================
 
-The optional on-device library restore in Astraea mode links and packages:
+The optional on-device library unpacking used by Astraea mode and UM:PD Global
+links and packages:
 
 - Tenshou170/Senbei (https://github.com/Tenshou170/Senbei)
   Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only)
 
   Senbei is compiled by app/src/main/rust/senbei-jni and packaged as
-  lib/arm64-v8a/libsenbei_jni.so. A build that includes that library therefore
-  carries AGPL-3.0 obligations for that component in addition to the GPL-3.0
-  terms above; builds made without the Rust toolchain omit it entirely.
+  lib/arm64-v8a/libsenbei_jni.so and lib/x86_64/libsenbei_jni.so. A build that
+  includes those libraries therefore carries AGPL-3.0 obligations for that
+  component in addition to the GPL-3.0 terms above; builds made without the
+  Rust toolchain omit them entirely.
 
   Senbei only processes libraries a user extracts from a copy of the game on
   their own device. This project does not redistribute any part of the game's
