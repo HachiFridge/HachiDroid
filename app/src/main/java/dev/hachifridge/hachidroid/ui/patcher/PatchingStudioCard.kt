@@ -320,11 +320,18 @@ fun PatchingStudioCard(
     // Handle DeepLink update
     val deepLinkMissingApks = stringResource(R.string.deep_link_missing_apks)
     val selectedFilesUnavailable = stringResource(R.string.selected_files_no_longer_available)
-    val pendingUpdateDeepLink by mainViewModel.pendingUpdateDeepLink
+    val pendingUpdateProfile by mainViewModel.pendingUpdateProfile
 
-    LaunchedEffect(pendingUpdateDeepLink, profile, stateLoaded, installMethodLoaded) {
-        if (!pendingUpdateDeepLink || !stateLoaded || !installMethodLoaded) return@LaunchedEffect
-        mainViewModel.pendingUpdateDeepLink.value = false
+    LaunchedEffect(pendingUpdateProfile, profile, stateLoaded, installMethodLoaded) {
+        val target = pendingUpdateProfile ?: return@LaunchedEffect
+        // Wait until HomeViewModel has switched to the target profile and that profile's saved
+        // file URIs + install method have finished loading.
+        if (profile != target) {
+            homeViewModel.setProfile(context, target)
+            return@LaunchedEffect
+        }
+        if (!stateLoaded || !installMethodLoaded) return@LaunchedEffect
+        mainViewModel.pendingUpdateProfile.value = null
 
         // The saved method belongs to the build shape that was selected when it was chosen; a
         // deep link can arrive after the picks turned out packed, so the sheet's filter applies

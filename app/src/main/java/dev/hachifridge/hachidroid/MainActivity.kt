@@ -145,19 +145,28 @@ class MainActivity : ComponentActivity() {
             ?: referrer?.host?.takeIf { host -> ClientProfile.entries.any { it.packageNames.contains(host) } }
 
         lifecycleScope.launch {
-            val targetProfile = if (callingPkg != null) {
-                ClientProfile.fromPackageName(callingPkg) ?: ClientProfile.TRACEN_GLB
+            val matchedProfile = callingPkg?.let { ClientProfile.fromPackageName(it) }
+            val targetProfile = if (matchedProfile != null) {
+                matchedProfile
             } else {
                 val stored = dataStore.data.map { it[PrefKey.PROFILE] }.firstOrNull()
                 stored?.let { ClientProfile.fromId(it) } ?: GameChecker.profile
             }
+            val targetPackage = if (callingPkg != null && callingPkg in targetProfile.packageNames) {
+                callingPkg
+            } else {
+                targetProfile.defaultPackageName
+            }
             dataStore.edit {
                 it[PrefKey.PROFILE] = targetProfile.id
                 it[PrefKey.CLIENT] = targetProfile.client.prefValue
-                it[PrefKey.TARGET_PACKAGE] = targetProfile.defaultPackageName
+                it[PrefKey.TARGET_PACKAGE] = targetPackage
             }
             GameChecker.applyProfile(targetProfile, packageManager)
-            mainViewModel.pendingUpdateDeepLink.value = true
+            if (targetPackage in targetProfile.packageNames) {
+                GameChecker.currentPackageName = targetPackage
+            }
+            mainViewModel.pendingUpdateProfile.value = targetProfile
         }
     }
 

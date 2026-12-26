@@ -175,11 +175,18 @@ class HomeViewModel : ViewModel() {
         clientJob?.cancel()
         clientJob = viewModelScope.launch {
             context.dataStore.data
-                .map { Client.fromPref(it[PrefKey.CLIENT]) }
+                .map { prefs ->
+                    val nextClient = Client.fromPref(prefs[PrefKey.CLIENT])
+                    val nextProfile = prefs[PrefKey.PROFILE]?.let { ClientProfile.fromId(it) }
+                    nextClient to nextProfile
+                }
                 .distinctUntilChanged()
-                .collectLatest { nextClient ->
-                    if (client != nextClient) {
-                        setClient(context, nextClient)
+                .collectLatest { (nextClient, nextProfile) ->
+                    when {
+                        nextProfile != null && nextProfile != profile && nextProfile.client == nextClient ->
+                            setProfile(context, nextProfile)
+                        client != nextClient ->
+                            setClient(context, nextClient)
                     }
                 }
         }

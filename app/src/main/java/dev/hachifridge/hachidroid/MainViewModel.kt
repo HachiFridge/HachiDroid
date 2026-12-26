@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.topjohnwu.superuser.Shell
 import dev.hachifridge.hachidroid.core.AppUpdater
+import dev.hachifridge.hachidroid.client.ClientProfile
 import dev.hachifridge.hachidroid.core.GameChecker
 import dev.hachifridge.hachidroid.client.Client
 import dev.hachifridge.hachidroid.core.PrefKey
@@ -40,7 +41,7 @@ class MainViewModel : ViewModel() {
     val openUpdateDialog = mutableStateOf(false)
     val updateTagName = mutableStateOf("")
     val updateChangelog = mutableStateOf<String?>(null)
-    var pendingUpdateDeepLink = mutableStateOf(false)
+    var pendingUpdateProfile = mutableStateOf<ClientProfile?>(null)
 
     // UmaPatcher-Edge migration
     val openMigrationDialog = mutableStateOf(false)
