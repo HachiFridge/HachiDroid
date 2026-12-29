@@ -14,7 +14,7 @@
 
 ---
 
-**HachiDroid** 是基于 Jetpack Compose 和 **Material 3 Expressive**（支持竖屏/横屏响应式布局）构建的 Android 模组补丁与管理工具。它是 [UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge) 的现代继任者，可在仪表盘中一键切换两个游戏系列：**Tracen**（*UM:PD* / **Hachimi-Edge**）与 **Astraea**（*PC:RD 日服* / **DaringTact**）。
+**HachiDroid** 是基于 Jetpack Compose 和 **Material 3 Expressive**（支持竖屏/横屏响应式布局）构建的 Android 模组补丁与管理工具。它是 [UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge) 的现代继任者，可在仪表盘中一键切换两个游戏系列：**Tracen**（*UM:PD* / **Hachimi**）与 **Astraea**（*PC:RD 日服* / **DaringTact**）。
 
 ---
 
@@ -28,7 +28,7 @@
   - **Package Installer / Legacy Installer**：标准系统会话安装或旧版回退安装。
   - **Export File**：将修补后的 APK / XAPK 保存至存储。
 - **模组与插件管理**：
-  - 从 GitHub Releases 获取 **Hachimi-Edge** 或 **DaringTact**，记录缓存的发布标签（支持内嵌版本探测与离线回退），并支持加载本地 `.so`。
+  - 从 GitHub Releases 获取 **Hachimi** 或 **DaringTact**，记录缓存的发布标签（支持内嵌版本探测与离线回退），并支持加载本地 `.so`。
   - 通过独立开关管理额外原生 `.so` 插件。
 - **设备内库还原**：内置 [Senbei](https://github.com/Tenshou170/Senbei) 引擎，直接在 `arm64-v8a` 和 `x86_64` 设备/模拟器上从游戏拆分包还原受保护库与元数据（无需电脑）。
 - **应用更新与开源许可**：内置 SHA-256 校验与更新日志查看器，并提供原生 M3E 开源许可页面。
@@ -42,8 +42,8 @@
 
 | 模式 | 客户端 | 运行时 | 补丁流程 |
 | :--- | :--- | :--- | :--- |
-| **Tracen** | UM:PD 日服 / 台服 / 韩服 | Hachimi-Edge | 已安装应用（Root）或 APK/拆分包/XAPK |
-| **Tracen** | UM:PD 国际服（EN） | Hachimi-Edge | **加固包** — 拆分包/XAPK 重建 + Senbei 还原（`libil2cpp.so`、`global-metadata.dat`） |
+| **Tracen** | UM:PD 日服 / 台服 / 韩服 | Hachimi | 已安装应用（Root）或 APK/拆分包/XAPK |
+| **Tracen** | UM:PD 国际服（EN） | Hachimi | **加固包** — 拆分包/XAPK 重建 + Senbei 还原（`libil2cpp.so`、`global-metadata.dat`） |
 | **Astraea** | PC:RD（日服） | DaringTact | **加固包** — 拆分包/XAPK 重建 + Senbei 还原（`libil2cpp.so`、`libnative.so`） |
 
 > [!WARNING]

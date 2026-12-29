@@ -11,7 +11,7 @@ import java.io.InputStream
 
 /**
  * Safeguards to ensure that a selected or patched native library (.so)
- * is indeed a valid Hachimi-Edge core mod library for arm64-v8a and NOT
+ * is indeed a valid Hachimi core mod library for arm64-v8a and NOT
  * a plugin, wrong-architecture binary, or unrelated game library (e.g. libunity, libil2cpp).
  *
  * Failures carry a string resource rather than a finished message, because the reasons are shown

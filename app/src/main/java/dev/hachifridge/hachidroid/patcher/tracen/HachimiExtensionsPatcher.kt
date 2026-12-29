@@ -54,7 +54,7 @@ internal object HachimiExtensionsPatcher {
 
     /**
      * Writes an empty `assets/hachimi_internal_files` marker, which makes
-     * Hachimi-Edge redirect its data dir to internal storage. Returns `false`
+     * Hachimi redirect its data dir to internal storage. Returns `false`
      * if it was already present.
      */
     fun addInternalFilesMarker(extractDir: File): Boolean {

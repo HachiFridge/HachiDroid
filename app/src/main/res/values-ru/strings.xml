@@ -342,7 +342,7 @@
     <string name="plugin_guard_wrong_machine">Плагин собран не для ARM64 (aarch64).</string>
     <string name="plugin_guard_reserved_name">%1$s — имя основной библиотеки Hachimi, а не плагина.</string>
     <string name="plugin_guard_stock_name">Нельзя добавить %1$s как плагин: это имя основной библиотеки игры.</string>
-    <string name="plugin_guard_is_engine">Это основная библиотека Hachimi-Edge (%1$s), а не плагин. Укажите её как библиотеку мода.</string>
+    <string name="plugin_guard_is_engine">Это основная библиотека Hachimi (%1$s), а не плагин. Укажите её как библиотеку мода.</string>
     <string name="plugin_guard_failed">Не удалось проверить плагин: %1$s</string>
     <string name="lib_guard_not_16kb_aligned">Эта библиотека не выровнена по границе страниц 16 КБ (макс. выравнивание: %1$d байт). Ваше устройство требует совместимости со страницами 16 КБ.</string>
     <string name="plugin_guard_not_16kb_aligned">Плагин %1$s не выровнен по границе страниц 16 КБ (макс. выравнивание: %2$d байт). Ваше устройство требует совместимости со страницами 16 КБ.</string>

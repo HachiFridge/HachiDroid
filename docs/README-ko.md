@@ -14,7 +14,7 @@
 
 ---
 
-**HachiDroid**는 Jetpack Compose와 **Material 3 Expressive**(반응형 세로/가로 레이아웃 포함)로 구축된 Android 모드 패처 및 매니저입니다. [UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge)의 후속작으로, 대시보드에서 전환 가능한 두 게임 패밀리를 지원합니다: **Tracen**(*UM:PD* / **Hachimi-Edge**) 및 **Astraea**(*PC:RD JP* / **DaringTact**).
+**HachiDroid**는 Jetpack Compose와 **Material 3 Expressive**(반응형 세로/가로 레이아웃 포함)로 구축된 Android 모드 패처 및 매니저입니다. [UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge)의 후속작으로, 대시보드에서 전환 가능한 두 게임 패밀리를 지원합니다: **Tracen**(*UM:PD* / **Hachimi**) 및 **Astraea**(*PC:RD JP* / **DaringTact**).
 
 ---
 
@@ -28,7 +28,7 @@
   - **Package Installer / Legacy Installer**: 기본 시스템 세션 설치 또는 구형 환경 폴백.
   - **Export File**: 패치된 APK / XAPK를 저장소에 저장.
 - **모드 및 플러그인 관리**:
-  - GitHub 릴리스에서 **Hachimi-Edge** 또는 **DaringTact**를 가져오고 캐시된 릴리스 태그를 추적(내장 버전 확인 및 오프라인 폴백 지원). 로컬 `.so` 사이드로드 지원.
+  - GitHub 릴리스에서 **Hachimi** 또는 **DaringTact**를 가져오고 캐시된 릴리스 태그를 추적(내장 버전 확인 및 오프라인 폴백 지원). 로컬 `.so` 사이드로드 지원.
   - 추가 네이티브 `.so` 플러그인을 개별 토글로 관리.
 - **기기 내 라이브러리 언패킹**: 내장 [Senbei](https://github.com/Tenshou170/Senbei) 엔진으로 `arm64-v8a` 및 `x86_64` 기기/에뮬레이터에서 게임 스플릿의 보호된 라이브러리와 메타데이터를 직접 복원(PC 불필요).
 - **앱 업데이터 및 라이선스**: SHA-256 검증 및 변경 로그 뷰어가 포함된 인앱 업데이트 확인, 네이티브 M3E 오픈 소스 라이선스 화면.
@@ -42,8 +42,8 @@
 
 | 모드 | 클라이언트 | 런타임 | 패치 흐름 |
 | :--- | :--- | :--- | :--- |
-| **Tracen** | UM:PD JP / TW-HK / KR | Hachimi-Edge | 설치된 앱(루트) 또는 APK/스플릿/XAPK |
-| **Tracen** | UM:PD Global (EN) | Hachimi-Edge | **패킹됨** — 스플릿/XAPK 재빌드 + Senbei 복원(`libil2cpp.so`, `global-metadata.dat`) |
+| **Tracen** | UM:PD JP / TW-HK / KR | Hachimi | 설치된 앱(루트) 또는 APK/스플릿/XAPK |
+| **Tracen** | UM:PD Global (EN) | Hachimi | **패킹됨** — 스플릿/XAPK 재빌드 + Senbei 복원(`libil2cpp.so`, `global-metadata.dat`) |
 | **Astraea** | PC:RD (JP) | DaringTact | **패킹됨** — 스플릿/XAPK 재빌드 + Senbei 복원(`libil2cpp.so`, `libnative.so`) |
 
 > [!WARNING]

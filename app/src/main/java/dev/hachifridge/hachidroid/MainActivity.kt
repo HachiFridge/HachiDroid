@@ -137,7 +137,7 @@ class MainActivity : ComponentActivity() {
 
     private fun checkDeepLink(intent: Intent?) {
         val uri = intent?.data ?: return
-        // Hachimi-Edge opens hachidroid://update-hachimi; the UmaPatcher-Edge scheme stays as fallback.
+        // Hachimi opens hachidroid://update-hachimi; the UmaPatcher-Edge scheme stays as fallback.
         val isUpdateScheme = uri.scheme == "hachidroid" || uri.scheme == "umapatcher-edge"
         if (!isUpdateScheme || uri.host != "update-hachimi") return
 

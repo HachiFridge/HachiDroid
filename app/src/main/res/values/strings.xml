@@ -215,7 +215,7 @@
 
     <!-- Use internal files directory -->
     <string name="use_internal_files_dir">Use internal files directory</string>
-    <string name="use_internal_files_dir_desc">Makes Hachimi-Edge use the game\'s internal data directory (/data/data) instead of the old /Android/media folder for faster file speeds.\n\nDOWNSIDE: The internal folder (/data/data) is only accessible from file managers if \"Export internal data provider\" is enabled or if you are rooted.\n\nThis option is also required if you get error 2 on Android 16 QPR2+ or Android 17+.</string>
+    <string name="use_internal_files_dir_desc">Makes Hachimi use the game\'s internal data directory (/data/data) instead of the old /Android/media folder for faster file speeds.\n\nDOWNSIDE: The internal folder (/data/data) is only accessible from file managers if \"Export internal data provider\" is enabled or if you are rooted.\n\nThis option is also required if you get error 2 on Android 16 QPR2+ or Android 17+.</string>
     <string name="internal_files_marker_added">Internal files directory marker added.</string>
     <string name="internal_files_marker_failed">Failed to add the internal files directory marker: %1$s</string>
 
@@ -386,7 +386,7 @@ You can migrate manually instead: export the signing key from UmaPatcher-Edge\'s
     <string name="plugin_guard_wrong_machine">This plugin is not compiled for ARM64 (aarch64).</string>
     <string name="plugin_guard_reserved_name">%1$s is the Hachimi mod library name, not a plugin name.</string>
     <string name="plugin_guard_stock_name">Cannot add %1$s as a plugin: that name belongs to a core game library.</string>
-    <string name="plugin_guard_is_engine">This is the Hachimi-Edge mod library (%1$s), not a plugin. Set it as the mod library instead.</string>
+    <string name="plugin_guard_is_engine">This is the Hachimi mod library (%1$s), not a plugin. Set it as the mod library instead.</string>
     <string name="plugin_guard_failed">Could not validate the plugin: %1$s</string>
     <string name="lib_guard_not_16kb_aligned">This library is not aligned to 16 KB page boundaries (max alignment: %1$d bytes). Your device requires 16 KB page compatibility.</string>
     <string name="plugin_guard_not_16kb_aligned">The plugin %1$s is not aligned to 16 KB page boundaries (max alignment: %2$d bytes). Your device requires 16 KB page compatibility.</string>

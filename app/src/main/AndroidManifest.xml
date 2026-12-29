@@ -51,7 +51,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="umapatcher-edge" />
-                <!-- Our own scheme; Hachimi-Edge prefers this and falls back to
+                <!-- Our own scheme; Hachimi prefers this and falls back to
                      the UmaPatcher-Edge scheme above. -->
                 <data android:scheme="hachidroid" />
                 <data android:host="update-hachimi" />

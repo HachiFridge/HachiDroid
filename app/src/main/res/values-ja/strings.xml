@@ -199,7 +199,7 @@
 
     <!-- Use internal files directory -->
     <string name="use_internal_files_dir">内部ファイルディレクトリを使用</string>
-    <string name="use_internal_files_dir_desc">Hachimi-Edgeが従来の /Android/media フォルダーではなく、ゲームの内部データディレクトリ（/data/data）を使用するようにしてファイル速度を向上させます。\n\n注意: 内部フォルダー（/data/data）は「内部データプロバイダーのエクスポート」が有効になっているか、Root権限がある場合のみファイルマネージャーからアクセスできます。\n\nAndroid 16 QPR2+ または Android 17+ でエラー2が発生する場合にもこのオプションが必要です。</string>
+    <string name="use_internal_files_dir_desc">Hachimiが従来の /Android/media フォルダーではなく、ゲームの内部データディレクトリ（/data/data）を使用するようにしてファイル速度を向上させます。\n\n注意: 内部フォルダー（/data/data）は「内部データプロバイダーのエクスポート」が有効になっているか、Root権限がある場合のみファイルマネージャーからアクセスできます。\n\nAndroid 16 QPR2+ または Android 17+ でエラー2が発生する場合にもこのオプションが必要です。</string>
     <string name="internal_files_marker_added">内部ファイルディレクトリマーカーを追加しました。</string>
     <string name="internal_files_marker_failed">内部ファイルディレクトリマーカーの追加に失敗しました: %1$s</string>
 
@@ -374,7 +374,7 @@
     <string name="plugin_guard_wrong_machine">このプラグインは ARM64 (aarch64) 向けにコンパイルされていません。</string>
     <string name="plugin_guard_reserved_name">%1$s は Hachimi 本体の名前で、プラグインの名前ではありません。</string>
     <string name="plugin_guard_stock_name">%1$s はゲームの主要ライブラリの名前のため、プラグインとして追加できません。</string>
-    <string name="plugin_guard_is_engine">これはプラグインではなく Hachimi-Edge 本体 (%1$s) です。Mod ライブラリとして設定してください。</string>
+    <string name="plugin_guard_is_engine">これはプラグインではなく Hachimi 本体 (%1$s) です。Mod ライブラリとして設定してください。</string>
     <string name="plugin_guard_failed">プラグインを検証できませんでした: %1$s</string>
     <string name="lib_guard_not_16kb_aligned">このライブラリは16KBページ境界にアラインされていません（最大アライメント: %1$dバイト）。お使いの端末は16KBページ互換性が必要です。</string>
     <string name="plugin_guard_not_16kb_aligned">プラグイン %1$s は16KBページ境界にアラインされていません（最大アライメント: %2$dバイト）。お使いの端末は16KBページ互換性が必要です。</string>

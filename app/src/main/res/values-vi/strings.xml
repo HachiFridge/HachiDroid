@@ -170,7 +170,7 @@
     <string name="documents_provider_already_patched">Trình cung cấp tài liệu dữ liệu nội bộ đã tồn tại.</string>
     <string name="documents_provider_patch_failed">Thêm trình cung cấp tài liệu dữ liệu nội bộ thất bại.</string>
     <string name="use_internal_files_dir">Sử dụng thư mục tệp nội bộ</string>
-    <string name="use_internal_files_dir_desc">Khiến Hachimi-Edge sử dụng thư mục dữ liệu nội bộ của game (/data/data) thay vì thư mục /Android/media cũ để tăng tốc độ đọc ghi tệp.\n\nNHƯỢC ĐIỂM: Thư mục nội bộ (/data/data) chỉ có thể truy cập từ trình quản lý tệp nếu \"Xuất trình cung cấp dữ liệu nội bộ\" được bật hoặc máy đã root.\n\nTùy chọn này cũng cần thiết nếu bạn gặp lỗi 2 trên Android 16 QPR2+ hoặc Android 17+.</string>
+    <string name="use_internal_files_dir_desc">Khiến Hachimi sử dụng thư mục dữ liệu nội bộ của game (/data/data) thay vì thư mục /Android/media cũ để tăng tốc độ đọc ghi tệp.\n\nNHƯỢC ĐIỂM: Thư mục nội bộ (/data/data) chỉ có thể truy cập từ trình quản lý tệp nếu \"Xuất trình cung cấp dữ liệu nội bộ\" được bật hoặc máy đã root.\n\nTùy chọn này cũng cần thiết nếu bạn gặp lỗi 2 trên Android 16 QPR2+ hoặc Android 17+.</string>
     <string name="internal_files_marker_added">Đã thêm tệp đánh dấu thư mục tệp nội bộ.</string>
     <string name="internal_files_marker_failed">Không thể thêm tệp đánh dấu thư mục tệp nội bộ: %1$s</string>
     <string name="insufficient_storage">Không đủ dung lượng để vá. Hãy giải phóng ít nhất %s và thử lại.</string>
@@ -339,7 +339,7 @@
     <string name="plugin_guard_wrong_machine">Plugin không được biên dịch cho ARM64 (aarch64).</string>
     <string name="plugin_guard_reserved_name">%1$s là tên thư viện Hachimi, không phải tên plugin.</string>
     <string name="plugin_guard_stock_name">Không thể thêm %1$s làm plugin: tên này thuộc thư viện lõi của game.</string>
-    <string name="plugin_guard_is_engine">Đây là thư viện Hachimi-Edge (%1$s), không phải plugin. Hãy đặt nó làm thư viện mod.</string>
+    <string name="plugin_guard_is_engine">Đây là thư viện Hachimi (%1$s), không phải plugin. Hãy đặt nó làm thư viện mod.</string>
     <string name="plugin_guard_failed">Không thể xác thực plugin: %1$s</string>
     <string name="lib_guard_not_16kb_aligned">Thư viện này không được căn chỉnh theo ranh giới trang 16 KB (căn chỉnh tối đa: %1$d byte). Thiết bị của bạn yêu cầu khả năng tương thích trang 16 KB.</string>
     <string name="plugin_guard_not_16kb_aligned">Plugin %1$s không được căn chỉnh theo ranh giới trang 16 KB (căn chỉnh tối đa: %2$d byte). Thiết bị của bạn yêu cầu khả năng tương thích trang 16 KB.</string>

@@ -170,7 +170,7 @@
     <string name="documents_provider_already_patched">內部資料文件提供器已存在。</string>
     <string name="documents_provider_patch_failed">新增內部資料文件提供器失敗。</string>
     <string name="use_internal_files_dir">使用內部檔案目錄</string>
-    <string name="use_internal_files_dir_desc">讓 Hachimi-Edge 使用遊戲的內部資料目錄（/data/data），而非舊版的 /Android/media 資料夾，從而獲得更快的檔案讀寫速度。\n\n缺點：內部資料夾（/data/data）只有在啟用「匯出內部資料提供器」或擁有 Root 權限時，才能透過檔案管理員存取。\n\n若在 Android 16 QPR2+ 或 Android 17+ 上遇到錯誤 2，也必須啟用此選項。</string>
+    <string name="use_internal_files_dir_desc">讓 Hachimi 使用遊戲的內部資料目錄（/data/data），而非舊版的 /Android/media 資料夾，從而獲得更快的檔案讀寫速度。\n\n缺點：內部資料夾（/data/data）只有在啟用「匯出內部資料提供器」或擁有 Root 權限時，才能透過檔案管理員存取。\n\n若在 Android 16 QPR2+ 或 Android 17+ 上遇到錯誤 2，也必須啟用此選項。</string>
     <string name="internal_files_marker_added">已新增內部檔案目錄標記。</string>
     <string name="internal_files_marker_failed">未能新增內部檔案目錄標記：%1$s</string>
     <string name="insufficient_storage">儲存空間不足，無法進行補丁。請至少釋放 %s 的空間後重試。</string>
@@ -339,7 +339,7 @@
     <string name="plugin_guard_wrong_machine">此外掛不是為 ARM64 (aarch64) 編譯。</string>
     <string name="plugin_guard_reserved_name">%1$s 是 Hachimi 本體的名稱，不是外掛名稱。</string>
     <string name="plugin_guard_stock_name">無法將 %1$s 新增為外掛：該名稱屬於遊戲核心函式庫。</string>
-    <string name="plugin_guard_is_engine">這是 Hachimi-Edge 本體 (%1$s)，不是外掛。請將其設為 Mod 函式庫。</string>
+    <string name="plugin_guard_is_engine">這是 Hachimi 本體 (%1$s)，不是外掛。請將其設為 Mod 函式庫。</string>
     <string name="plugin_guard_failed">無法驗證此外掛：%1$s</string>
     <string name="lib_guard_not_16kb_aligned">此函式庫未對齊至 16 KB 頁面邊界（最大對齊：%1$d 位元組）。您的裝置需要 16 KB 頁面相容性。</string>
     <string name="plugin_guard_not_16kb_aligned">外掛程式 %1$s 未對齊至 16 KB 頁面邊界（最大對齊：%2$d 位元組）。您的裝置需要 16 KB 頁面相容性。</string>

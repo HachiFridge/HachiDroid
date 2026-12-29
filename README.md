@@ -14,7 +14,7 @@
 
 ---
 
-**HachiDroid** is an Android mod patcher and manager built with Jetpack Compose and **Material 3 Expressive** (with responsive portrait/landscape layouts). It is the successor to [UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge) and supports two game families switchable from the dashboard: **Tracen** (*UM:PD* / **Hachimi-Edge**) and **Astraea** (*PC:RD JP* / **DaringTact**).
+**HachiDroid** is an Android mod patcher and manager built with Jetpack Compose and **Material 3 Expressive** (with responsive portrait/landscape layouts). It is the successor to [UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge) and supports two game families switchable from the dashboard: **Tracen** (*UM:PD* / **Hachimi**) and **Astraea** (*PC:RD JP* / **DaringTact**).
 
 ---
 
@@ -28,7 +28,7 @@
   - **Package Installer / Legacy Installer**: Standard system session install or legacy fallback.
   - **Export File**: Save patched APKs / XAPKs to storage.
 - **Mod & Plugin Management**:
-  - Fetches **Hachimi-Edge** or **DaringTact** from GitHub releases, tracks the cached release tag (with embedded-version probe and offline fallback), and supports sideloading custom `.so` binaries.
+  - Fetches **Hachimi** or **DaringTact** from GitHub releases, tracks the cached release tag (with embedded-version probe and offline fallback), and supports sideloading custom `.so` binaries.
   - Manage extra native `.so` plugins with individual toggle controls.
 - **On-Device Library Unpacking**: Embedded [Senbei](https://github.com/Tenshou170/Senbei) engine restores protected libraries and metadata straight from the game's splits on `arm64-v8a` and `x86_64` devices/emulators (no PC required).
 - **App Updater & Licenses**: In-app update checks with SHA-256 verification and changelog viewer, plus a native M3E Open Source Licenses screen.
@@ -42,8 +42,8 @@
 
 | Mode | Client | Runtime | Patching Flow |
 | :--- | :--- | :--- | :--- |
-| **Tracen** | UM:PD JP / TW-HK / KR | Hachimi-Edge | Installed app (root) or APK/split/XAPK |
-| **Tracen** | UM:PD Global (EN) | Hachimi-Edge | **Packed** — split/XAPK rebuild + Senbei restore (`libil2cpp.so`, `global-metadata.dat`) |
+| **Tracen** | UM:PD JP / TW-HK / KR | Hachimi | Installed app (root) or APK/split/XAPK |
+| **Tracen** | UM:PD Global (EN) | Hachimi | **Packed** — split/XAPK rebuild + Senbei restore (`libil2cpp.so`, `global-metadata.dat`) |
 | **Astraea** | PC:RD (JP) | DaringTact | **Packed** — split/XAPK rebuild + Senbei restore (`libil2cpp.so`, `libnative.so`) |
 
 > [!WARNING]

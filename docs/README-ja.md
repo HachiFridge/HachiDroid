@@ -14,7 +14,7 @@
 
 ---
 
-**HachiDroid** は Jetpack Compose と **Material 3 Expressive**（縦・横画面のレスポンシブレイアウト対応）で構築された Android MOD パッチャー・マネージャーです。[UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge) の後継として、ダッシュボードから切り替え可能な 2 つのゲームファミリーに対応します：**Tracen**（*UM:PD* / **Hachimi-Edge**）と **Astraea**（*PC:RD JP* / **DaringTact**）。
+**HachiDroid** は Jetpack Compose と **Material 3 Expressive**（縦・横画面のレスポンシブレイアウト対応）で構築された Android MOD パッチャー・マネージャーです。[UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge) の後継として、ダッシュボードから切り替え可能な 2 つのゲームファミリーに対応します：**Tracen**（*UM:PD* / **Hachimi**）と **Astraea**（*PC:RD JP* / **DaringTact**）。
 
 ---
 
@@ -28,7 +28,7 @@
   - **Package Installer / Legacy Installer**: 標準システムインストール、または旧環境向けフォールバック。
   - **Export File**: パッチ済み APK / XAPK をストレージに保存。
 - **MOD・プラグイン管理**:
-  - GitHub Releases から **Hachimi-Edge** / **DaringTact** を取得し、キャッシュ済みリリースタグを追跡（埋め込みバージョン確認とオフラインフォールバック対応）。ローカル `.so` の読み込みも可能。
+  - GitHub Releases から **Hachimi** / **DaringTact** を取得し、キャッシュ済みリリースタグを追跡（埋め込みバージョン確認とオフラインフォールバック対応）。ローカル `.so` の読み込みも可能。
   - 追加ネイティブ `.so` プラグインを個別のトグルで管理。
 - **端末上ライブラリ復元**: 内蔵の [Senbei](https://github.com/Tenshou170/Senbei) エンジンにより、`arm64-v8a`・`x86_64` 端末／エミュレーター上でゲームの分割ファイルから保護されたライブラリとメタデータを直接復元（PC 不要）。
 - **アプリ更新・ライセンス**: SHA-256 検証・更新履歴ビューアー付きアプリ内アップデートと、ネイティブ M3E のオープンソースライセンス画面。
@@ -42,8 +42,8 @@
 
 | モード | クライアント | ランタイム | パッチフロー |
 | :--- | :--- | :--- | :--- |
-| **Tracen** | UM:PD JP / TW-HK / KR | Hachimi-Edge | インストール済み（Root）または APK/分割/XAPK |
-| **Tracen** | UM:PD Global (EN) | Hachimi-Edge | **パック版** — 分割/XAPK 再構築 + Senbei 復元（`libil2cpp.so`、`global-metadata.dat`） |
+| **Tracen** | UM:PD JP / TW-HK / KR | Hachimi | インストール済み（Root）または APK/分割/XAPK |
+| **Tracen** | UM:PD Global (EN) | Hachimi | **パック版** — 分割/XAPK 再構築 + Senbei 復元（`libil2cpp.so`、`global-metadata.dat`） |
 | **Astraea** | PC:RD (JP) | DaringTact | **パック版** — 分割/XAPK 再構築 + Senbei 復元（`libil2cpp.so`、`libnative.so`） |
 
 > [!WARNING]

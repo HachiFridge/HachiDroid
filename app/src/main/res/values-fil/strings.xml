@@ -173,7 +173,7 @@
     <string name="documents_provider_already_patched">Naroroon na ang internal data documents provider.</string>
     <string name="documents_provider_patch_failed">Nabigong idagdag ang internal data documents provider.</string>
     <string name="use_internal_files_dir">Gamitin ang internal files directory</string>
-    <string name="use_internal_files_dir_desc">Gagawin ang Hachimi-Edge na gamitin ang internal data directory (/data/data) ng laro sa halip ng lumang Android/media folder para mas-mabilis ang mga operasyon sa file. \n\nISANG DOWNSIDE: Naa-access lang ang internal folder mula sa mga file manager kapag pinagana ang \"I-export ang internal data provider\" o kung naka-root ka. \n\nKinakailangan rin ang opsyong ito kapag makakakuha ka ng \"os error 2\" sa Android 16 QPR2 o mas-mataas.</string>
+    <string name="use_internal_files_dir_desc">Gagawin ang Hachimi na gamitin ang internal data directory (/data/data) ng laro sa halip ng lumang Android/media folder para mas-mabilis ang mga operasyon sa file. \n\nISANG DOWNSIDE: Naa-access lang ang internal folder mula sa mga file manager kapag pinagana ang \"I-export ang internal data provider\" o kung naka-root ka. \n\nKinakailangan rin ang opsyong ito kapag makakakuha ka ng \"os error 2\" sa Android 16 QPR2 o mas-mataas.</string>
     <string name="internal_files_marker_added">Dinagdag ang internal files directory marker.</string>
     <string name="internal_files_marker_failed">Nabigong idagdag ang internal files directory marker: %1$s</string>
     <string name="insufficient_storage">Walang sapat na espasyo sa storage para mag-patch. Magbakante ng kahit %s at subukan ulit.</string>
@@ -342,7 +342,7 @@
     <string name="plugin_guard_wrong_machine">Hindi na-compile ang plugin na ito para sa ARM64 (aarch64).</string>
     <string name="plugin_guard_reserved_name">%1$s ang pangalan ng Hachimi library, hindi pangalan ng plugin.</string>
     <string name="plugin_guard_stock_name">Hindi maidaragdag ang %1$s bilang plugin: pangalan ito ng core library ng game.</string>
-    <string name="plugin_guard_is_engine">Ito ang Hachimi-Edge library (%1$s), hindi plugin. Itakda ito bilang mod library.</string>
+    <string name="plugin_guard_is_engine">Ito ang Hachimi library (%1$s), hindi plugin. Itakda ito bilang mod library.</string>
     <string name="plugin_guard_failed">Hindi ma-validate ang plugin: %1$s</string>
     <string name="lib_guard_not_16kb_aligned">Ang library na ito ay hindi nakalinya sa 16 KB page boundaries (max alignment: %1$d bytes). Kinakailangan ng iyong device ang 16 KB page compatibility.</string>
     <string name="plugin_guard_not_16kb_aligned">Ang plugin na %1$s ay hindi nakalinya sa 16 KB page boundaries (max alignment: %2$d bytes). Kinakailangan ng iyong device ang 16 KB page compatibility.</string>

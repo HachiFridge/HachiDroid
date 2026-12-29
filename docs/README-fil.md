@@ -14,7 +14,7 @@
 
 ---
 
-Ang **HachiDroid** ay isang Android mod patcher at manager na gawa sa Jetpack Compose at **Material 3 Expressive** (may responsive portrait/landscape layout). Ito ang kapalit ng [UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge) at sumusuporta sa dalawang game family na napapalitan mula sa dashboard: **Tracen** (*UM:PD* / **Hachimi-Edge**) at **Astraea** (*PC:RD JP* / **DaringTact**).
+Ang **HachiDroid** ay isang Android mod patcher at manager na gawa sa Jetpack Compose at **Material 3 Expressive** (may responsive portrait/landscape layout). Ito ang kapalit ng [UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge) at sumusuporta sa dalawang game family na napapalitan mula sa dashboard: **Tracen** (*UM:PD* / **Hachimi**) at **Astraea** (*PC:RD JP* / **DaringTact**).
 
 ---
 
@@ -28,7 +28,7 @@ Ang **HachiDroid** ay isang Android mod patcher at manager na gawa sa Jetpack Co
   - **Package Installer / Legacy Installer**: Karaniwang system session install o legacy fallback.
   - **Export File**: I-save ang na-patch na APK / XAPK sa storage.
 - **Pamamahala ng Mod at Plugin**:
-  - Kinukuha ang **Hachimi-Edge** o **DaringTact** mula sa GitHub releases, sinusubaybayan ang naka-cache na release tag (may embedded-version check at offline fallback), at sumusuporta sa lokal na `.so`.
+  - Kinukuha ang **Hachimi** o **DaringTact** mula sa GitHub releases, sinusubaybayan ang naka-cache na release tag (may embedded-version check at offline fallback), at sumusuporta sa lokal na `.so`.
   - Pamahalaan ang mga dagdag na native `.so` plugin na may kanya-kanyang toggle.
 - **On-Device Library Unpacking**: Ang naka-embed na [Senbei](https://github.com/Tenshou170/Senbei) engine ay nagre-restore ng protektadong library at metadata mula mismo sa splits ng laro sa `arm64-v8a` at `x86_64` na device/emulator (walang kailangang PC).
 - **App Updater at Lisensya**: In-app update check na may SHA-256 verification at changelog viewer, pati na rin native M3E na Open Source Licenses screen.
@@ -42,8 +42,8 @@ Ang **HachiDroid** ay isang Android mod patcher at manager na gawa sa Jetpack Co
 
 | Mode | Client | Runtime | Daloy ng Pag-patch |
 | :--- | :--- | :--- | :--- |
-| **Tracen** | UM:PD JP / TW-HK / KR | Hachimi-Edge | Installed app (root) o APK/split/XAPK |
-| **Tracen** | UM:PD Global (EN) | Hachimi-Edge | **Packed** — split/XAPK rebuild + Senbei restore (`libil2cpp.so`, `global-metadata.dat`) |
+| **Tracen** | UM:PD JP / TW-HK / KR | Hachimi | Installed app (root) o APK/split/XAPK |
+| **Tracen** | UM:PD Global (EN) | Hachimi | **Packed** — split/XAPK rebuild + Senbei restore (`libil2cpp.so`, `global-metadata.dat`) |
 | **Astraea** | PC:RD (JP) | DaringTact | **Packed** — split/XAPK rebuild + Senbei restore (`libil2cpp.so`, `libnative.so`) |
 
 > [!WARNING]

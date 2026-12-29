@@ -14,7 +14,7 @@
 
 ---
 
-**HachiDroid** là trình vá và quản lý mod cho Android xây dựng bằng Jetpack Compose và **Material 3 Expressive** (hỗ trợ bố cục dọc/ngang linh hoạt). Là phiên bản kế nhiệm của [UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge), ứng dụng hỗ trợ hai dòng game có thể chuyển ngay trên màn hình chính: **Tracen** (*UM:PD* / **Hachimi-Edge**) và **Astraea** (*PC:RD JP* / **DaringTact**).
+**HachiDroid** là trình vá và quản lý mod cho Android xây dựng bằng Jetpack Compose và **Material 3 Expressive** (hỗ trợ bố cục dọc/ngang linh hoạt). Là phiên bản kế nhiệm của [UmaPatcher-Edge](https://github.com/Tenshou170/UmaPatcher-Edge), ứng dụng hỗ trợ hai dòng game có thể chuyển ngay trên màn hình chính: **Tracen** (*UM:PD* / **Hachimi**) và **Astraea** (*PC:RD JP* / **DaringTact**).
 
 ---
 
@@ -28,7 +28,7 @@
   - **Package Installer / Legacy Installer**: Trình cài đặt hệ thống tiêu chuẩn hoặc chế độ dự phòng cũ.
   - **Export File**: Lưu APK / XAPK đã vá vào bộ nhớ.
 - **Quản lý Mod & Plugin**:
-  - Tải **Hachimi-Edge** hoặc **DaringTact** từ GitHub Releases, theo dõi tag đã lưu (có kiểm tra phiên bản nhúng và dự phòng ngoại tuyến) và hỗ trợ nạp `.so` cục bộ.
+  - Tải **Hachimi** hoặc **DaringTact** từ GitHub Releases, theo dõi tag đã lưu (có kiểm tra phiên bản nhúng và dự phòng ngoại tuyến) và hỗ trợ nạp `.so` cục bộ.
   - Quản lý các plugin native `.so` bổ sung với công tắc bật/tắt riêng.
 - **Giải nén thư viện trên thiết bị**: Engine [Senbei](https://github.com/Tenshou170/Senbei) tích hợp khôi phục thư viện và metadata được bảo vệ ngay từ split của game trên thiết bị/giả lập `arm64-v8a` và `x86_64` (không cần PC).
 - **Trình cập nhật & Giấy phép**: Kiểm tra cập nhật trong ứng dụng với xác minh SHA-256 và xem changelog, kèm màn hình giấy phép mã nguồn mở M3E gốc.
@@ -42,8 +42,8 @@
 
 | Chế độ | Phiên bản | Runtime | Quy trình vá |
 | :--- | :--- | :--- | :--- |
-| **Tracen** | UM:PD JP / TW-HK / KR | Hachimi-Edge | Ứng dụng đã cài (root) hoặc APK/split/XAPK |
-| **Tracen** | UM:PD Global (EN) | Hachimi-Edge | **Đóng gói** — dựng lại split/XAPK + khôi phục Senbei (`libil2cpp.so`, `global-metadata.dat`) |
+| **Tracen** | UM:PD JP / TW-HK / KR | Hachimi | Ứng dụng đã cài (root) hoặc APK/split/XAPK |
+| **Tracen** | UM:PD Global (EN) | Hachimi | **Đóng gói** — dựng lại split/XAPK + khôi phục Senbei (`libil2cpp.so`, `global-metadata.dat`) |
 | **Astraea** | PC:RD (JP) | DaringTact | **Đóng gói** — dựng lại split/XAPK + khôi phục Senbei (`libil2cpp.so`, `libnative.so`) |
 
 > [!WARNING]
