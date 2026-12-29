@@ -6,6 +6,7 @@ import dev.hachifridge.hachidroid.client.ClientProfile
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -82,11 +83,35 @@ object PrefKey {
     val UPE_MIGRATION_STATE = stringPreferencesKey("upe_migration_state")
 }
 
+const val LEGACY_HACHIMI_REPO = "Tenshou170/Hachimi-Edge"
+const val DEFAULT_HACHIMI_REPO = "Tenshou170/MateChimi"
+
+/**
+ * Returns [DEFAULT_HACHIMI_REPO] when [value] matches the old default
+ * [LEGACY_HACHIMI_REPO] (bare `owner/repo` or full GitHub URL, ignoring
+ * surrounding whitespace, case, trailing `/`, or `.git`), or `null` if the
+ * stored value should be left untouched.
+ */
+internal fun migratedHachimiRepoOrNull(value: String?): String? {
+    val normalized = value
+        ?.trim()
+        ?.removePrefix("https://github.com/")
+        ?.removePrefix("http://github.com/")
+        ?.trimEnd('/')
+        ?.removeSuffix(".git")
+        ?: return null
+    return if (normalized.equals(LEGACY_HACHIMI_REPO, ignoreCase = true)) {
+        DEFAULT_HACHIMI_REPO
+    } else {
+        null
+    }
+}
+
 val defaultValues = mapOf(
     Pair(PrefKey.CHECK_FOR_UPDATES, true),
     Pair(PrefKey.LAST_UPDATE_CHECK, 0L),
     Pair(PrefKey.HACHIMI_LIBS_VERSION, ""),
-    Pair(PrefKey.HACHIMI_REPO, "Tenshou170/Hachimi-Edge"),
+    Pair(PrefKey.HACHIMI_REPO, DEFAULT_HACHIMI_REPO),
     Pair(PrefKey.TRACEN_MOD_SOURCE, "github"),
     Pair(PrefKey.TRACEN_MOD_SO_URI, ""),
     Pair(PrefKey.TRACEN_MOD_SO_NAME, ""),
@@ -107,12 +132,28 @@ val defaultValues = mapOf(
     Pair(PrefKey.UPE_MIGRATION_STATE, "")
 )
 
+suspend fun Context.migrateLegacyHachimiRepo() {
+    withContext(Dispatchers.IO) {
+        dataStore.edit { prefs ->
+            val current = prefs[PrefKey.HACHIMI_REPO]
+            migratedHachimiRepoOrNull(current)?.let { migrated ->
+                prefs[PrefKey.HACHIMI_REPO] = migrated
+            }
+        }
+    }
+}
+
 suspend fun Context.getPrefValue(key: Preferences.Key<*>): Any? {
     return withContext(Dispatchers.IO) {
         val value = dataStore.data
             .map {
                 it[key]
             }
-        return@withContext value.firstOrNull() ?: defaultValues[key]
+        val resolved = value.firstOrNull() ?: defaultValues[key]
+        if (key == PrefKey.HACHIMI_REPO && resolved is String) {
+            migratedHachimiRepoOrNull(resolved) ?: resolved
+        } else {
+            resolved
+        }
     }
 }

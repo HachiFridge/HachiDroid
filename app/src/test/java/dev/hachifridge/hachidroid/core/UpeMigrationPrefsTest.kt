@@ -79,4 +79,27 @@ class UpeMigrationPrefsTest {
         assertEquals(false, folded.checkForUpdates) // falls through
         assertEquals("v9", folded.appLibsVersion) // falls through
     }
+
+    @Test
+    fun parseSourcePrefs_migratesLegacyDefaultHachimiRepo() {
+        val exact = preferencesOf(UpeMigration.SRC_HACHIMI_REPO to LEGACY_HACHIMI_REPO)
+        val trimmedAndLower = preferencesOf(UpeMigration.SRC_HACHIMI_REPO to "  tenshou170/hachimi-edge  ")
+        val custom = preferencesOf(UpeMigration.SRC_HACHIMI_REPO to "kairusds/Hachimi-Edge")
+
+        assertEquals(DEFAULT_HACHIMI_REPO, UpeMigration.parseSourcePrefs(exact).hachimiRepo)
+        assertEquals(DEFAULT_HACHIMI_REPO, UpeMigration.parseSourcePrefs(trimmedAndLower).hachimiRepo)
+        assertEquals("kairusds/Hachimi-Edge", UpeMigration.parseSourcePrefs(custom).hachimiRepo)
+    }
+
+    @Test
+    fun migratedHachimiRepoOrNull_onlyMatchesLegacyDefault() {
+        assertEquals(DEFAULT_HACHIMI_REPO, migratedHachimiRepoOrNull(LEGACY_HACHIMI_REPO))
+        assertEquals(DEFAULT_HACHIMI_REPO, migratedHachimiRepoOrNull(" tenshou170/hachimi-edge "))
+        assertEquals(DEFAULT_HACHIMI_REPO, migratedHachimiRepoOrNull("https://github.com/Tenshou170/Hachimi-Edge"))
+        assertEquals(DEFAULT_HACHIMI_REPO, migratedHachimiRepoOrNull("https://github.com/tenshou170/hachimi-edge.git/"))
+        assertEquals(null, migratedHachimiRepoOrNull(DEFAULT_HACHIMI_REPO))
+        assertEquals(null, migratedHachimiRepoOrNull("kairusds/Hachimi-Edge"))
+        assertEquals(null, migratedHachimiRepoOrNull("https://github.com/kairusds/Hachimi-Edge"))
+        assertEquals(null, migratedHachimiRepoOrNull(null))
+    }
 }

@@ -138,7 +138,9 @@ object UpeMigration {
      */
     internal fun parseSourcePrefs(source: Preferences): SourcePrefs = SourcePrefs(
         checkForUpdates = source[SRC_CHECK_FOR_UPDATES],
-        hachimiRepo = source[SRC_HACHIMI_REPO]?.takeIf { it.isNotBlank() },
+        hachimiRepo = source[SRC_HACHIMI_REPO]?.takeIf { it.isNotBlank() }?.let { raw ->
+            migratedHachimiRepoOrNull(raw) ?: raw
+        },
         mergeApks = source[SRC_MERGE_APKS],
         exportInternalDataProvider = source[SRC_EXPORT_INTERNAL_DATA_PROVIDER],
         useInternalFilesDir = source[SRC_USE_INTERNAL_FILES_DIR],
