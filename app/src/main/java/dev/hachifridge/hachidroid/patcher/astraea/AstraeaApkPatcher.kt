@@ -15,8 +15,8 @@ import java.io.File
  *
  * Base split: the shell's Application class owns startup, so a clean [APPLICATION_CLASS] from
  * extensions.dex replaces it, the manifest is redirected to that class, the storage permissions
- * the game needs on Android 13+ are declared, and any lib/ directory is dropped (the shell's
- * stub library lives there and must not be loaded).
+ * the game needs on Android 13+ are declared, and any packer stub libraries (`lib__<hash>__.so`)
+ * are removed (leaving real game libraries intact on merged APKs).
  *
  * Config split: the packer stub libraries are removed, `libil2cpp.so`, `libnative.so` and
  * `libdaringtact.so` are written in from the user's library folder, and every enabled DaringTact

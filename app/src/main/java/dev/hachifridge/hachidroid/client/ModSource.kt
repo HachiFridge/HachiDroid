@@ -380,7 +380,7 @@ val TracenModSource = ModSource(
     }
 )
 
-/** DaringTact, Astraea's mod runtime: one `.so` asset, no checksum file, no engine marker. */
+/** DaringTact, Astraea's mod runtime: one `.so` asset, no checksum file, optional `DARINGTACT_VERSION:` marker. */
 val AstraeaModSource = ModSource(
     id = "daringtact",
     libraryName = AstraeaLibraries.modLibrary,
@@ -390,5 +390,11 @@ val AstraeaModSource = ModSource(
     uriKey = PrefKey.ASTRAEA_MOD_SO_URI,
     nameKey = PrefKey.ASTRAEA_MOD_SO_NAME,
     versionKey = PrefKey.DARINGTACT_LIBS_VERSION,
-    alternativeAsset = { name -> name.endsWith(".so", ignoreCase = true) && name.contains("daringtact", ignoreCase = true) }
+    alternativeAsset = { name -> name.endsWith(".so", ignoreCase = true) && name.contains("daringtact", ignoreCase = true) },
+    validator = { context, file ->
+        when (val result = dev.hachifridge.hachidroid.client.astraea.AstraeaLibrarySafeguard.validateModLibraryFile(file)) {
+            is TracenLibrarySafeguard.ValidationResult.Valid -> ModSource.Validation.Ok(result.version)
+            is TracenLibrarySafeguard.ValidationResult.Error -> ModSource.Validation.Rejected(result.message(context))
+        }
+    }
 )
