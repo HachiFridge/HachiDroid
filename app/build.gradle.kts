@@ -20,8 +20,8 @@ android {
         minSdk = 24
         targetSdk = 37
 
-        versionCode = 13
-        versionName = "1.2.3"
+        versionCode = 14
+        versionName = "1.2.4"
 
         // Self-release identity, shared by the in-app updater and the About links.
         buildConfigField("String", "REPO_PATH", "\"HachiFridge/HachiDroid\"")
